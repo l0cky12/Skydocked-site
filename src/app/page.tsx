@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const features = [
   {
@@ -147,6 +152,21 @@ export default function HomePage() {
               <p className="mt-3 text-sm leading-7 text-ink-soft">{feature.body}</p>
             </article>
           ))}
+        </div>
+        <div className="mt-10 max-w-3xl">
+          <h2 className="display text-3xl">Connect Google apps</h2>
+          <p className="mt-4 leading-7 text-ink-soft">
+            Ask a Bot to check your calendar and draft a reply in Gmail, or find a spreadsheet and add a row.
+            In builds with Google sign-in, open Connect apps and choose one app or review all nine together.
+            Access is currently limited to approved testers.
+          </p>
+          <p className="mt-3 leading-7 text-ink-soft">
+            Your AI provider can receive Google results in the conversation.{" "}
+            <Link className="text-accent underline underline-offset-4" href="/privacy#sharing">
+              See what Orbit shares
+            </Link>{" "}
+            before you connect.
+          </p>
         </div>
       </section>
 

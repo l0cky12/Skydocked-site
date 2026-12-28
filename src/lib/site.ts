@@ -1,9 +1,11 @@
 export const site = {
   name: "Orbit",
+  origin: "https://www.skydocked.com",
+  support: "vernondustin047@gmail.com",
   version: "1.0",
   title: "Orbit — Local agents, native desktop, zero Docker",
   description:
-    "Orbit is a native desktop agent with a local agentd daemon. Multi-provider models, durable memory, reusable skills, routines, and an iPhone companion — all on your machine.",
+    "Orbit is a native desktop agent with a local agentd daemon. Multi-provider models, durable memory, reusable skills, routines, and an iPhone companion. Choose local or hosted AI models.",
   repo: "https://github.com/l0cky12/grok-bot-clone",
   releases: "https://github.com/l0cky12/grok-bot-clone/releases",
 } as const;
