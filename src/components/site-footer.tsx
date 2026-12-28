@@ -8,7 +8,8 @@ export function SiteFooter() {
         <div className="max-w-sm">
           <p className="display text-2xl">{site.name}</p>
           <p className="mt-3 text-sm leading-6 text-ink-soft">
-            A native desktop shell, a local daemon, and your models. Conversations stay on the machine that runs them.
+            Orbit saves chats on the computer running the app’s background service. Hosted AI providers can receive
+            conversation history and tool results.
           </p>
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-ink-soft">
@@ -17,6 +18,12 @@ export function SiteFooter() {
               {item.label}
             </Link>
           ))}
+          <Link href="/privacy" className="hover:text-ink">
+            Privacy policy
+          </Link>
+          <a href={`mailto:${site.support}`} className="hover:text-ink">
+            Support
+          </a>
           <a href={site.repo} className="hover:text-ink">
             Source
           </a>

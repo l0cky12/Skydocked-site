@@ -22,7 +22,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://orbit-site.vercel.app"),
+  metadataBase: new URL(site.origin),
   title: {
     default: site.title,
     template: `%s · ${site.name}`,
