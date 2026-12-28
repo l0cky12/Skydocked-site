@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { getReleases } from "@/lib/releases";
+import { Sky } from "@/components/sky";
+import { Downloads } from "@/components/downloads";
+export const metadata = {
+  title: "Download",
+  description: "Choose a Skydocked installer for Windows or Linux and check your download.",
+};
+export default async function Download() {
+  const releases = await getReleases();
+  return (
+    <>
+      <Sky title="Download" />
+      <div className="wrap">
+        <div className="prose">
+          <Downloads releases={releases} />
+          <Link className="textlink" href="/changelog">
+            View changelog →
+          </Link>
+          <details>
+            <summary>What if a bot link won’t open?</summary>
+            <p>
+              On Windows, run the installer to register bot links. On Linux, launch Skydocked once after
+              installing or updating it. Return to the bot page, choose Add bot and allow your browser to open
+              Skydocked.
+            </p>
+          </details>
+        </div>
+      </div>
+    </>
+  );
+}

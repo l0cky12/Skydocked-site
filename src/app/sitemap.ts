@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { site, nav } from "@/lib/site";
+import { catalog } from "@/lib/catalog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/privacy", "/docs", "/docs/install", "/docs/architecture", "/docs/skills", "/docs/security"];
-  return routes.map((route) => ({
-    url: `${site.origin}${route}`,
-    lastModified: new Date(route === "" || route === "/privacy" ? "2026-12-27" : "2026-12-24"),
-  }));
+  const routes = [
+    "",
+    "/privacy",
+    "/download",
+    ...nav.map((n) => n.href).filter((path) => path !== "/docs"),
+    ...catalog.map((b) => "/bots/" + b.id),
+  ];
+  return routes.map((route) => ({ url: site.origin + route }));
 }

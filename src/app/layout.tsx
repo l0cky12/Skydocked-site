@@ -1,75 +1,32 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeScript } from "@/components/theme-script";
+import { CatalogReturn } from "@/components/add-bot";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(site.origin),
-  title: {
-    default: site.title,
-    template: `%s · ${site.name}`,
-  },
+  title: { default: site.title, template: "%s · Skydocked" },
   description: site.description,
   applicationName: site.name,
-  keywords: [
-    "Orbit",
-    "agentd",
-    "local AI agent",
-    "Tauri",
-    "desktop agent",
-    "skills",
-    "routines",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: site.name,
-    title: site.title,
-    description: site.description,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: site.title,
-    description: site.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  openGraph: { type: "website", siteName: site.name },
+  twitter: { card: "summary_large_image" },
 };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-    >
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <ThemeScript />
       </head>
-      <body className="site-grid flex min-h-full flex-col bg-bg text-ink">
+      <body>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <CatalogReturn />
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main">{children}</main>
         <SiteFooter />
       </body>
     </html>

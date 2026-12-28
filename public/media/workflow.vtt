@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.300 --> 00:03.200
+Sprocket, a sample coding agent, asks before
+it opens a pull request.
+
+00:03.300 --> 00:06.200
+Details show what the request would change:
+3 files, 41 additions, 6 deletions.
+
+00:06.300 --> 00:08.700
+Choosing Deny declines the request.
+
+00:08.800 --> 00:10.800
+The card becomes a receipt,
+and a sample reply follows.
+
+00:10.900 --> 00:13.400
+Open the activity log to review
+past decisions.
+
+00:13.500 --> 00:16.300
+Filter to Approvals to list
+every Allow and Deny.
+
+00:16.400 --> 00:19.000
+Both denied requests are listed,
+with where each one happened.
