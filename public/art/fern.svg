@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+ <defs><radialGradient id="body" cx=".36" cy=".23" r=".83"><stop stop-color="#b9f4f2"/><stop offset=".56" stop-color="#42c6c4"/><stop offset=".9" stop-color="#137d87"/><stop offset="1" stop-color="#42c6c4"/></radialGradient>
+ <radialGradient id="s"><stop stop-color="#137d87" stop-opacity=".47"/><stop offset="1" stop-color="#137d87" stop-opacity="0"/></radialGradient>
+ <g id="eye"><rect x="-8" y="-14" width="16" height="29" rx="8" fill="#18151b"/><ellipse cx="2" cy="-7" rx="2.7" ry="3.5" fill="#fff"/></g>
+ <path id="spark" d="M0 -11Q1 -1 9 0Q1 1 0 11Q-1 1 -9 0Q-1 -1 0 -11" fill="white"/></defs>
+ <ellipse cx="161" cy="190" rx="81" ry="10" fill="url(#s)"/>
+ <g transform="rotate(-14 160 102)" stroke="white" opacity=".5" fill="none"><ellipse cx="160" cy="102" rx="142" ry="49"/><ellipse cx="160" cy="102" rx="183" ry="68" stroke-dasharray="1.5 4"/></g>
+ <g transform="rotate(9 160 116)"><path d="M88 93C79 50 122 43 157 55C201 40 241 51 232 96C219 146 254 187 185 181C149 177 91 198 88 154Q95 119 88 93Z" fill="url(#body)"/>
+ <use href="#eye" x="141" y="108"/><use href="#eye" x="179" y="108"/>
+ <g fill="white" opacity=".27"><ellipse cx="123" cy="125" rx="10" ry="4"/><ellipse cx="197" cy="125" rx="10" ry="4"/></g><path d="M159 66C156 32 187 6 215 14C213 42 196 54 168 53M159 56Q118 61 112 25Q145 18 159 56" fill="#62ac83"/><path d="M161 66Q163 40 197 24" fill="none" stroke="#266652" stroke-width="4"/></g>
+ <use href="#spark" transform="translate(68 77) scale(.8)"/><use href="#spark" transform="translate(245 45)"/><use href="#spark" transform="translate(261 32) scale(.4)"/><use href="#spark" transform="translate(256 153) scale(.58)"/><use href="#spark" transform="translate(85 169) scale(.42)"/></svg>

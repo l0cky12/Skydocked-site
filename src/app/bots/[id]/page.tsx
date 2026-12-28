@@ -1,0 +1,72 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { catalog, cardInfo } from "@/lib/catalog";
+import { Portrait } from "@/components/catalog";
+import { AddBot } from "@/components/add-bot";
+import { Conversation } from "@/components/demo";
+import { examples } from "@/lib/examples";
+type Props = { params: Promise<{ id: string }> };
+export function generateStaticParams() {
+  return catalog.map(({ id }) => ({ id }));
+}
+async function readBot({ params }: Props) {
+  const { id } = await params;
+  return catalog.find((b) => b.id === id) ?? notFound();
+}
+export async function generateMetadata(props: Props) {
+  const bot = await readBot(props);
+  return { title: bot.name, description: bot.about };
+}
+export default async function Details(props: Props) {
+  const bot = await readBot(props);
+  const example = examples.find((e) => e.id === bot.id);
+  return (
+    <div className="wrap">
+      <Link href="/bots" className="breadcrumb">
+        ← All bots
+      </Link>
+      <div className="spot">
+        <Portrait bot={cardInfo(bot)} />
+        <div>
+          <div className="eyebrow">{bot.category}</div>
+          <h1 className="botname">{bot.name}</h1>
+          <p>{bot.about}</p>
+          <div className="tools">
+            <AddBot {...cardInfo(bot)} />
+            <Link href="/download" className="textlink">
+              Get Skydocked →
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="prose">
+        <h2>Try a conversation</h2>
+        {example ? (
+          <Conversation example={example} />
+        ) : (
+          bot.examples.map(({ prompt, reply }) => (
+            <details key={prompt}>
+              <summary>{prompt}</summary>
+              <p>{reply}</p>
+            </details>
+          ))
+        )}
+        {bot.capabilities.map((c) => (
+          <article key={c.title}>
+            <h2>{c.title}</h2>
+            <p>{c.description}</p>
+          </article>
+        ))}
+        <article>
+          <h2>What you need</h2>
+          <p>
+            Install a version of Skydocked that includes {bot.name} template v{bot.version}. Connect a model
+            to chat. Adding a bot grants no permissions.
+          </p>
+          <p>Already have this bot? Skydocked opens it with your changes intact.</p>
+        </article>
+        <p id="credits">Template adapted from a description by {bot.source.author}.</p>
+      </div>
+    </div>
+  );
+}

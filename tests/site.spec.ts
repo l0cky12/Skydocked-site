@@ -1,0 +1,231 @@
+import { test, expect } from "@playwright/test";
+import { catalog, featuredIds } from "../src/lib/catalog";
+import { examples } from "../src/lib/examples";
+import { createHash } from "node:crypto";
+import path from "node:path";
+
+const routes = [
+  "/",
+  "/features",
+  "/bots",
+  ...catalog.map((b) => "/bots/" + b.id),
+  "/demo",
+  "/download",
+  "/changelog",
+  "/docs",
+  "/privacy",
+];
+for (const width of [320, 375, 768, 1024, 1440, 1920]) {
+  test(`direct navigation, both themes at ${width}px`, async ({ page }) => {
+    const failures: string[] = [];
+    page.on("pageerror", (e) => failures.push(e.message));
+    page.on("response", (r) => {
+      if (r.status() >= 400) failures.push(r.url());
+    });
+    await page.setViewportSize({ width, height: width < 700 ? 812 : 1000 });
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all(
+          [...document.images].map((img) => {
+            return img.decode();
+          }),
+        );
+      });
+      await expect(page.locator("body")).not.toContainText(/github|grokbot|pricing/i);
+      await expect(page.locator('[href*="github"], [content*="github"],dialog')).toHaveCount(0);
+      for (const mode of ["dark", "light"]) {
+        await expect(page.locator("html")).toHaveClass(mode === "dark" ? "dark" : "");
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        if (process.env.SHOTS && [375, 1440].includes(width)) {
+          const name = (route.slice(1) || "home").replaceAll("/", "-");
+          await page.screenshot({
+            path: path.join(process.env.SHOTS, `${name}-${width}-${mode}.png`),
+            fullPage: true,
+            animations: "disabled",
+          });
+        }
+        await page.locator(".mode").click();
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+}
+test("navigation, mobile menu, theme persistence and reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.locator(".eyes")).toHaveCSS("animation-name", "none");
+  await page.locator(".mode").click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass("");
+  await page.locator("#menu").press("Enter");
+  await page.locator("nav").getByText("Docs").click();
+  await expect(page.getByRole("heading", { name: "Docs" })).toBeVisible();
+  await expect(page.locator("main article:visible,main p:visible")).toHaveCount(0);
+  await page.locator('footer a[href="/privacy"]').click();
+  await expect(page.locator("#contact")).toContainText("vernondustin047@gmail.com");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/docs$/);
+});
+test("all sample branches work offline without a model", async ({ page, context }) => {
+  const requests: string[] = [];
+  await page.goto("/demo");
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".picker button")).toHaveCount(examples.length);
+  await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
+  page.on("request", (r) => {
+    requests.push(r.url());
+  });
+  await context.setOffline(true);
+  for (const sample of examples) {
+    await page.locator(".picker").getByText(sample.name).click();
+    for (const choice of sample.choices) {
+      await page.getByText(sample.prompt, { exact: true }).click();
+      await page.getByText(choice.question, { exact: true }).click();
+      await expect(page.locator(".bubble").last()).toHaveText(choice.reply);
+      await page.getByRole("button", { name: /Restart/ }).click();
+    }
+  }
+  expect(requests).toEqual([]);
+});
+test("real screenshots, captioned video, and platform choices", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sprocket" }).click();
+  await expect(page.locator(".screen img")).toHaveAttribute("src", /sprocket/);
+  await page.locator("video").evaluate(async (video: HTMLVideoElement) => {
+    video.muted = true;
+    await video.play();
+  });
+  await expect
+    .poll(() => page.locator("video").evaluate((v: HTMLVideoElement) => v.textTracks[0].cues?.length))
+    .toBeGreaterThan(0);
+  for (const platform of ["Linux x86_64", "Win32"]) {
+    await page.addInitScript(
+      (s) => Object.defineProperty(navigator, "platform", { value: s, configurable: true }),
+      platform,
+    );
+    await page.goto("/download");
+    await expect(page.locator(".pack h2").first()).toContainText(platform === "Win32" ? "Windows" : "Debian");
+    await expect(page.locator(".pack")).toHaveCount(4);
+  }
+});
+test("catalog search, filters and spotlight independence", async ({ page }) => {
+  await page.goto("/bots");
+  await expect(page.locator(".tile")).toHaveCount(catalog.length);
+  const search = page.getByRole("searchbox");
+  await search.fill("no matches at all");
+  await page.getByText("Clear filters").click();
+  await page.locator(".categories").getByText(catalog[0].category).click();
+  await search.fill(catalog[0].name);
+  await expect(page.locator(".tile")).toHaveCount(1);
+  if (featuredIds.length > 1) {
+    await page.locator(".next").click();
+    await expect(page.locator(".spotlight h2 a")).toHaveAttribute("href", "/bots/" + featuredIds[1]);
+    await expect(search).toHaveValue(catalog[0].name);
+    await expect(page.locator(".tile")).toHaveCount(1);
+    await page.locator(".prev").click();
+  } else await expect(page.locator(".turn")).toHaveCount(0);
+});
+for (const code of ["", "invalid", "0d335000-c296-4087-9c7e-c8f596de8cf0"]) {
+  test(`launch only a bundled template with ${code || "no return"}`, async ({ page, request }) => {
+    const session = await page.context().newCDPSession(page);
+    await session.send("Page.enable");
+    const launches: string[] = [];
+    session.on("Page.frameRequestedNavigation", (e) => {
+      if (e.url.startsWith("orbit-bot:")) launches.push(e.url);
+    });
+    const bot = catalog[0];
+    const manifest = await (await request.get("/v1/bots/" + bot.id + ".json")).json();
+    expect(manifest.version).toBe(bot.version);
+    await page.goto("/bots" + (code ? "#from=" + code : ""));
+    await page.locator(".tile .big").first().click();
+    await expect(page).toHaveURL(new RegExp("/bots/" + bot.id + "$"));
+    expect(launches).toEqual([]);
+    await page.getByRole("button", { name: /Add bot/ }).click();
+    await expect(page.getByRole("status")).toContainText("try again");
+    await expect
+      .poll(() => launches)
+      .toEqual([
+        `orbit-bot://install/${bot.id}/${bot.version}` + (code.length === 36 ? "?from=" + code : ""),
+      ]);
+  });
+}
+test("only published installers and checksums are linked", async ({ page, request }) => {
+  await page.goto("/download");
+  const links = page.locator(".package a[download]");
+  if (!process.env.SAMPLE_RELEASE) {
+    await expect(links).toHaveCount(0);
+    await expect(page.locator("main")).toContainText("no published installers");
+    return;
+  }
+  await expect(links).toHaveCount(4);
+  for (const link of await links.all()) {
+    const href = (await link.getAttribute("href"))!;
+    const res = await request.get(href);
+    expect(res.ok()).toBeTruthy();
+    const checksum = createHash("sha256")
+      .update(await res.body())
+      .digest("hex");
+    await expect(link.locator("xpath=ancestor::article").locator("code")).toHaveText(checksum);
+  }
+  expect((await request.get("/downloads/1.2.0/unknown.exe")).status()).toBe(404);
+  await page.goto("/changelog");
+  await expect(page.locator(".release")).toHaveCount(1);
+  await expect(page.locator(".release")).toContainText("Sample change");
+  await expect(page.locator(".release")).not.toContainText(/unreleased|private|#23/i);
+});
+
+test("the homepage links to documentation and keeps the video and sample chat", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("nav a").first()).toHaveAttribute("href", "/docs");
+  await expect(page.getByRole("link", { name: /Browse bots/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "App walkthrough" })).toBeVisible();
+  await page.locator(".replies button").click();
+  await expect(page.locator(".replies button")).toHaveCount(2);
+  await page.getByRole("link", { name: /Documentation/ }).click();
+  await expect(page).toHaveURL(/\/docs$/);
+});
+
+for (const width of [375, 1280]) {
+  test(`feature examples work offline at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto("/features");
+    await expect(page.locator("main h2")).toHaveText([
+      "Personal bots",
+      "Voice calls",
+      "Local and hosted models",
+      "Group chats",
+      "Routines",
+      "Connected apps",
+    ]);
+    await expect(page.locator("main")).not.toContainText(/eggbot|permissions|\bfiles\b/i);
+    await expect(page.locator('main [href*="eggbot"], main [src*="eggbot"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Documentation" })).toHaveAttribute("href", "/docs");
+    const chat = page.getByRole("group", { name: "Sample group chat" });
+    const routine = page.getByRole("group", { name: "Sample routine" });
+    await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())));
+    await page.waitForLoadState("networkidle");
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(request.url()));
+    await context.setOffline(true);
+    await chat.getByRole("button", { name: /@Tally/ }).click();
+    await expect(chat.getByRole("button", { pressed: true })).toContainText("@Tally");
+    await expect(chat).toContainText("$85 for 50 posters");
+    await chat.getByRole("button", { name: /@Quill/ }).press("Enter");
+    await expect(chat).toContainText("Friday at noon");
+    for (const [name, count] of [
+      ["Mondays", 1],
+      ["Every day", 7],
+      ["Weekdays", 5],
+    ] as const) {
+      const button = routine.getByRole("button", { name });
+      if (width === 375) await button.click();
+      else await button.press("Enter");
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(routine.locator("[data-active=true]")).toHaveCount(count);
+    }
+    expect(requests).toEqual([]);
+  });
+}

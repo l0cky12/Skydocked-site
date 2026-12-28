@@ -1,0 +1,101 @@
+# Template. Copy to l0cky12/Skydocked/.github/workflows/publish-website-release.yml
+# See docs/releases.md in the website repo for the secrets and variables it needs.
+name: Publish release to skydocked.com
+
+on:
+  release:
+    types: [released] # a published, non-draft, non-prerelease GitHub release
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, for example v1.0.0
+        required: true
+
+# One publication at a time: each run rewrites releases.json.
+concurrency:
+  group: publish-website-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  BUCKET: ${{ vars.RELEASES_BUCKET }}
+  # Cloudflare R2 (S3-compatible). For another S3 store, change the endpoint.
+  AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check configuration
+        run: |
+          for name in BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!name}" ] || { echo "::error::$name is not set"; exit 1; }
+          done
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::Tag '$TAG' is not like v1.2.3"; exit 1; }
+
+      - name: Check out the desktop app at the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+          path: app
+
+      # The publisher lives in the website repo. Pin SITE_REF to a tag or commit you trust.
+      # If the website repo is private, configure `token: ${{ secrets.SITE_REPO_TOKEN }}` (read-only).
+      - name: Check out the website publisher
+        uses: actions/checkout@v4
+        with:
+          repository: l0cky12/Skydocked-site
+          ref: ${{ vars.SITE_REF || 'main' }}
+          path: site
+          token: ${{ secrets.SITE_REPO_TOKEN || github.token }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download the release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease | jq -e '(.isDraft or .isPrerelease) | not'
+          mkdir artifacts
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir artifacts
+
+      # Fail loudly if the manifest exists but cannot be read, so older files are never dropped.
+      - name: Fetch the current manifest
+        run: |
+          count=$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix releases.json --query 'length(Contents || `[]`)' --output text)
+          if [ "$count" != "0" ]; then
+            aws s3 cp "s3://$BUCKET/releases.json" previous-releases.json
+            echo "PREVIOUS=--previous previous-releases.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build the upload folder
+        run: |
+          node site/scripts/release/publish.mjs \
+            --version "${TAG#v}" \
+            --changelog app/CHANGELOG.md \
+            --artifacts artifacts \
+            --out publish \
+            $PREVIOUS
+
+      # Files first, manifest last, so the site never lists a file that is not there yet.
+      - name: Upload files
+        run: |
+          aws s3 cp publish/releases "s3://$BUCKET/releases" --recursive \
+            --content-disposition attachment --cache-control "public, max-age=31536000, immutable"
+
+      - name: Upload manifest
+        run: |
+          aws s3 cp publish/releases.json "s3://$BUCKET/releases.json" \
+            --content-type application/json --cache-control "public, max-age=60"

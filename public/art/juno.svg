@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210">
+ <defs><radialGradient id="body" cx=".36" cy=".23" r=".83"><stop stop-color="#ffc5dc"/><stop offset=".56" stop-color="#ff639d"/><stop offset=".9" stop-color="#d32572"/><stop offset="1" stop-color="#ff639d"/></radialGradient>
+ <radialGradient id="s"><stop stop-color="#d32572" stop-opacity=".47"/><stop offset="1" stop-color="#d32572" stop-opacity="0"/></radialGradient>
+ <g id="eye"><rect x="-8" y="-14" width="16" height="29" rx="8" fill="#18151b"/><ellipse cx="2" cy="-7" rx="2.7" ry="3.5" fill="#fff"/></g>
+ <path id="spark" d="M0 -11Q1 -1 9 0Q1 1 0 11Q-1 1 -9 0Q-1 -1 0 -11" fill="white"/></defs>
+ <ellipse cx="161" cy="190" rx="81" ry="10" fill="url(#s)"/>
+ <g transform="rotate(-14 160 102)" stroke="white" opacity=".5" fill="none"><ellipse cx="160" cy="102" rx="142" ry="49"/><ellipse cx="160" cy="102" rx="183" ry="68" stroke-dasharray="1.5 4"/></g>
+ <g transform="rotate(8 160 116)"><path d="M150.7 29.5 Q160.0 10.0 169.3 29.5 Q178.5 48.9 197.5 38.6 Q216.4 28.3 212.5 49.5 Q208.5 70.7 229.9 73.5 Q251.3 76.3 235.7 91.2 Q220.0 106.0 235.7 120.8 Q251.3 135.7 229.9 138.5 Q208.5 141.3 212.5 162.5 Q216.4 183.7 197.5 173.4 Q178.5 163.1 169.3 182.5 Q160.0 202.0 150.7 182.5 Q141.5 163.1 122.5 173.4 Q103.6 183.7 107.5 162.5 Q111.5 141.3 90.1 138.5 Q68.7 135.7 84.3 120.8 Q100.0 106.0 84.3 91.2 Q68.7 76.3 90.1 73.5 Q111.5 70.7 107.5 49.5 Q103.6 28.3 122.5 38.6 Q141.5 48.9 150.7 29.5Z" fill="url(#body)"/>
+ <use href="#eye" x="141" y="108"/><use href="#eye" x="179" y="108"/>
+ <g fill="white" opacity=".27"><ellipse cx="123" cy="125" rx="10" ry="4"/><ellipse cx="197" cy="125" rx="10" ry="4"/></g><g fill="#292033"><path d="M99 87C103 8 219 8 223 84L215 85C208 22 114 22 107 89Z"/><rect x="83" y="80" width="24" height="53" rx="12"/><rect x="213" y="80" width="24" height="53" rx="12"/></g><path d="M91 90v27m138-27v27" stroke="#ae9cb2" stroke-width="4" stroke-linecap="round"/></g>
+ <use href="#spark" transform="translate(68 77) scale(.8)"/><use href="#spark" transform="translate(245 45)"/><use href="#spark" transform="translate(261 32) scale(.4)"/><use href="#spark" transform="translate(256 153) scale(.58)"/><use href="#spark" transform="translate(85 169) scale(.42)"/></svg>
