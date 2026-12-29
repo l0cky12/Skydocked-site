@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { catalog, featuredIds } from "../src/lib/catalog";
 import { examples } from "../src/lib/examples";
 import { createHash } from "node:crypto";
+import { readdir } from "node:fs/promises";
 import path from "node:path";
 
 const routes = [
@@ -164,6 +165,8 @@ for (const bot of catalog) {
   }
 }
 test("bots.json lists the published records in catalog order", async ({ request }) => {
+  const files = await readdir("public/v1/bots");
+  expect(files.sort()).toEqual(catalog.map((bot) => bot.id + ".json").sort());
   const res = await request.get("/v1/bots.json");
   expect(res.ok()).toBeTruthy();
   expect(res.headers()["content-type"]).toContain("application/json");
@@ -261,3 +264,32 @@ for (const width of [375, 1280]) {
     expect(requests).toEqual([]);
   });
 }
+
+test("an older app can use the exact instructions from every catalog entry", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const bot of catalog) {
+    await page.goto("/bots");
+    const tile = page.locator(".tile", { has: page.locator(`a[href="/bots/${bot.id}"]`) });
+    await tile.getByRole("button", { name: `Add bot: ${bot.name}` }).click();
+    await tile.getByRole("link", { name: "Set up manually" }).click();
+    await expect(page).toHaveURL(new RegExp("/bots/" + bot.id + "#manual-setup$"));
+    await expect(page.locator("#manual-setup")).toBeInViewport();
+    await expect(page.getByLabel(bot.name + " instructions")).toHaveValue(bot.instructions);
+    await page.getByRole("button", { name: "Copy instructions" }).click();
+    await expect(page.getByText("Instructions copied.")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(bot.instructions);
+  }
+});
+
+test("blocked clipboard access selects the instructions for manual copying", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto("/bots/researchy");
+  await page.getByRole("button", { name: "Copy instructions" }).click();
+  await expect(page.getByText(/Press Ctrl\+C/)).toBeVisible();
+  const field = page.getByLabel("Researchy instructions");
+  await expect(field).toBeFocused();
+  expect(await field.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
+    catalog.find((bot) => bot.id === "researchy")!.instructions,
+  );
+});

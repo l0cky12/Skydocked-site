@@ -1424,6 +1424,27 @@ summary {
   user-select: all;
   max-width: 100%;
 }
+#manual-setup {
+  scroll-margin-top: 5rem;
+}
+#manual-setup textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  margin: 1em 0;
+  padding: 1em;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+}
+#manual-setup span {
+  display: block;
+  margin-top: 0.6em;
+  color: var(--grey);
+}
 .launch-help {
   order: 3;
   flex-basis: 100%;
