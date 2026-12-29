@@ -11,7 +11,7 @@ npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open http://127.0.0.1:3000. The download and changelog pages show their empty states until you configure a release feed.
+Open http://127.0.0.1:3000. The download and changelog pages read the latest GitHub release of this repository.
 
 ## Checks
 

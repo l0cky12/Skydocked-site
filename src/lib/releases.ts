@@ -17,13 +17,29 @@ export type Release = {
   files: { kind: "windows" | "deb" | "appimage" | "arch"; url: string; sha256: string }[];
 };
 
+type Feed = { manifest: string; file: (version: string, name: string) => string };
+
+/** This website's own public repository. The desktop repository can stay private. */
+const GITHUB_RELEASES = "https://github.com/l0cky12/Skydocked-site/releases";
+
+const githubFeed: Feed = {
+  manifest: `${GITHUB_RELEASES}/latest/download/${MANIFEST_NAME}`,
+  file: (version, name) => `${GITHUB_RELEASES}/download/v${version}/${name}`,
+};
+
 /**
- * Server-only first-party storage origin, e.g. https://downloads.skydocked.com.
- * The manifest lives at <base>/releases.json and files at <base>/releases/<version>/<file>.
+ * GitHub Releases, unless SKYDOCKED_RELEASES_BASE_URL names other storage. An empty value turns
+ * downloads off. Other storage has <base>/releases.json and <base>/releases/<version>/<file>.
  */
-function getBaseUrl(): string | null {
-  const raw = process.env.SKYDOCKED_RELEASES_BASE_URL?.trim();
-  if (!raw) return null;
+function getFeed(): Feed | null {
+  const raw = process.env.SKYDOCKED_RELEASES_BASE_URL;
+  if (raw === undefined) return githubFeed;
+  const base = parseBaseUrl(raw.trim());
+  if (!base) return null;
+  return { manifest: `${base}/${MANIFEST_NAME}`, file: (version, name) => `${base}/${storageKey(version, name)}` };
+}
+
+function parseBaseUrl(raw: string): string | null {
   try {
     const url = new URL(raw);
     const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
@@ -36,9 +52,10 @@ function getBaseUrl(): string | null {
   }
 }
 
-async function fetchManifest(base: string): Promise<unknown> {
-  const response = await fetch(`${base}/${MANIFEST_NAME}`, {
-    redirect: "error",
+async function fetchManifest(feed: Feed): Promise<unknown> {
+  const response = await fetch(feed.manifest, {
+    // GitHub serves release files through a redirect to its own storage.
+    redirect: feed === githubFeed ? "follow" : "error",
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`manifest request returned ${response.status}`);
@@ -57,10 +74,10 @@ export async function getReleases(): Promise<Release[]> {
   cacheLife("minutes");
   cacheTag("releases");
 
-  const base = getBaseUrl();
-  if (!base) return [];
+  const feed = getFeed();
+  if (!feed) return [];
   try {
-    return parseManifest(await fetchManifest(base)).map((r) => ({
+    return parseManifest(await fetchManifest(feed)).map((r) => ({
       version: r.version,
       date: r.date,
       sections: r.sections,
@@ -73,15 +90,15 @@ export async function getReleases(): Promise<Release[]> {
 }
 
 /**
- * First-party storage URL for a published file, or null when the manifest does
+ * Storage URL for a published file, or null when the manifest does
  * not list it. Used by the same-origin download route.
  */
 export async function getReleaseFileTarget(version: string, name: string): Promise<string | null> {
-  const base = getBaseUrl();
-  if (!base || !isVersion(version) || !isFileName(name)) return null;
+  const feed = getFeed();
+  if (!feed || !isVersion(version) || !isFileName(name)) return null;
   const releases = await getReleases();
   const listed = releases.some(
     (r) => r.version === version && r.files.some((f) => f.url === downloadPath(version, name)),
   );
-  return listed ? `${base}/${storageKey(version, name)}` : null;
+  return listed ? feed.file(version, name) : null;
 }

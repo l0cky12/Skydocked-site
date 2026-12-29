@@ -1,6 +1,39 @@
 # Publish Skydocked releases
 
-The desktop release workflow stages the installers and reads the tagged version of CHANGELOG.md. It uploads the packages to private-write storage before updating the public releases.json file. The website reads that file on the server.
+The website reads `releases.json` from the latest GitHub release of this repository. The installers are files of the same releases. This repository must stay public, because visitors download from it. The desktop repository can be private.
+
+## Publish with GitHub Releases
+
+1. Add a dated heading for the version to the desktop changelog, for example `## [1.2.0] - 2026-03-01`.
+2. Put the tested installers for that version in an empty folder.
+3. If a release exists, download its manifest. The publisher needs it to keep older versions.
+
+   ```sh
+   gh release download --repo l0cky12/Skydocked-site --pattern releases.json --output previous-releases.json
+   ```
+
+4. Stage the files. Leave out `--previous` for the first release.
+
+   ```sh
+   node scripts/release/publish.mjs --version 1.2.0 --changelog ../Skydocked/CHANGELOG.md \
+     --artifacts ./artifacts --previous previous-releases.json --out ./publish
+   ```
+
+5. Upload everything to a draft, then publish the draft. The site never sees a half-finished release.
+
+   ```sh
+   gh release create v1.2.0 --repo l0cky12/Skydocked-site --draft --title "Skydocked 1.2.0" \
+     --notes "See https://www.skydocked.com/changelog" publish/releases.json publish/releases/1.2.0/*
+   gh release edit v1.2.0 --repo l0cky12/Skydocked-site --draft=false --latest
+   ```
+
+6. Wait a few minutes, download the package from the site, and compare its SHA-256 digest.
+
+To go back to an older version, run `gh release edit v1.1.0 --repo l0cky12/Skydocked-site --latest`. The site then reads the manifest of that release.
+
+## Use other storage instead
+
+Set `SKYDOCKED_RELEASES_BASE_URL` to read from storage under skydocked.com. An empty value turns downloads off. The rest of this page describes that setup with Cloudflare R2. It is not in use.
 
 ## Configure storage and automation
 
@@ -9,7 +42,7 @@ The desktop release workflow stages the installers and reads the tagged version 
 3. In the desktop repository's Actions settings, set the secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. Set the variable `RELEASES_BUCKET` to the bucket name.
 4. Set `SITE_REF` to a trusted commit in the website repository that includes the publisher. The default is main. If that repository is private, set `SITE_REPO_TOKEN` to a read-only token for its contents.
 5. Copy [the workflow](release-workflow.yml) into the desktop repository at `.github/workflows/publish-website-release.yml`. Make sure the repository name in the checkout step matches the website repository.
-6. Set `SKYDOCKED_RELEASES_BASE_URL=https://downloads.skydocked.com` on the website host. Use a server variable at build time and runtime. HTTP is accepted only on localhost or 127.0.0.1 for tests. Without a feed the site shows no published installers.
+6. Set `SKYDOCKED_RELEASES_BASE_URL=https://downloads.skydocked.com` on the website host. Use a server variable at build time and runtime. HTTP is accepted only on localhost or 127.0.0.1 for tests. If the feed cannot be read, the site shows no published installers.
 
 ## Publish a version
 
