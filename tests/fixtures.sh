@@ -27,6 +27,20 @@ cat > CHANGELOG.md <<'LOG'
 - Internal: private change
 LOG
 node scripts/release/publish.mjs --version 1.2.0 --artifacts installers --out publish
+mkdir publish/nightly
+for day in 1 2 3; do printf 'MZnightly%s' "$day" > "publish/nightly/Skydocked-Nightly_1.2.0-nightly.2026010$day.1_x64-setup.exe"; done
+node --input-type=module <<'JS'
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+const releases = [3, 2].map((day) => {
+  const version = `1.2.0-nightly.2026010${day}.1`;
+  const name = `Skydocked-Nightly_${version}_x64-setup.exe`;
+  const bytes = fs.readFileSync(`publish/nightly/${name}`);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { version, date: `2026-01-0${day}`, sections: [], files: [{ kind: "windows", name, size: bytes.length, sha256 }] };
+});
+fs.writeFileSync("publish/nightly/nightly.json", JSON.stringify({ schemaVersion: 1, releases }));
+JS
 python3 -m http.server 3221 --bind 127.0.0.1 --directory publish > storage.log 2>&1 &
 storage=$!
 export SKYDOCKED_RELEASES_BASE_URL=http://127.0.0.1:3221
