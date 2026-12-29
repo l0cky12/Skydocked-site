@@ -18,6 +18,13 @@ export default async function Download() {
             View changelog →
           </Link>
           <details>
+            <summary>Why does Windows warn me about the installer?</summary>
+            <p>
+              The Windows installer isn’t signed yet, so Windows may say that the publisher is unknown. Compare
+              the SHA-256 checksum on this page with your download before you run it.
+            </p>
+          </details>
+          <details>
             <summary>What if a bot link won’t open?</summary>
             <p>
               On Windows, run the installer to register bot links. On Linux, launch Skydocked once after
