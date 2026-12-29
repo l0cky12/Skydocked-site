@@ -15,7 +15,7 @@ Sprocket is a sample coding agent. The approval card and every name in the clip 
 
 | File | What it is |
 | --- | --- |
-| `public/media/workflow.webm` | VP9, 1280×720, 25 fps, about 19 s, no audio, under 1 MB |
+| `public/media/workflow.webm` | VP9, 1280×720, 25 fps, about 19 s, no audio, about 1 MB |
 | `public/media/workflow.vtt` | English captions, 7 cues (WebVTT) |
 | `public/media/workflow.webp` | 1280×720 poster: the approval card before any click |
 
@@ -27,7 +27,7 @@ Use the VTT as a text track (`<track kind="captions" srclang="en" label="English
 - URL used: `index.html?demo&theme=dark&bot=sprocket`. `demo` loads the sample world and the app states "Simulated conversation. No model is connected."
 - Browser: Playwright 1.66.1, headless Chromium with the sandbox on (`chromiumSandbox: true`).
 
-The only addition to the page is a small pointer circle, injected by the script, because Playwright does not paint a cursor. It follows the real mouse events. The app itself is unchanged.
+The script adds a small pointer circle because Playwright does not paint a cursor. It follows the real mouse events. The published recording and poster replace the old profile initials with the Curl button from the updated desktop app. The screen tour uses the same replacement in its four wide screenshots.
 
 ## Reproduce
 
@@ -41,6 +41,13 @@ env -u DISPLAY node record.mjs $D/src/app/dist/index.html $PWD/raw
 ffmpeg -y -ss 0.3 -t 19.0 -i raw/*.webm -an -c:v libvpx-vp9 -b:v 0 -crf 36 \
   -pix_fmt yuv420p -row-mt 1 -deadline good -cpu-used 1 -g 50 -r 25 workflow.webm
 ffmpeg -y -ss 1.5 -i workflow.webm -frames:v 1 -c:v libwebp -quality 85 workflow.webp
+```
+
+When recording the older build above, cover the initials with the current dark account button at x=16, y=670 (32×32 px). Include an 8 px margin of the sidebar on each side in the crop to hide compression artifacts. Use this 48×48 px crop as `badge.png`, then regenerate the poster from the branded clip.
+
+```sh
+ffmpeg -i workflow.webm -i badge.png -filter_complex '[0:v][1:v]overlay=8:662,format=yuv420p' \
+  -an -c:v libvpx-vp9 -b:v 0 -crf 34 -row-mt 1 -deadline good -cpu-used 2 -g 50 -r 25 branded.webm
 ```
 
 Captions are timed by hand against the frames. If you change a wait in the script, re-check the cue times in `workflow.vtt`: pull frames with `ffmpeg -ss <t> -i workflow.webm -frames:v 1 f.png`.
@@ -134,4 +141,4 @@ console.log(marks);
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=nw=1 public/media/workflow.webm
 ```
 
-Expected: `vp9`, 1280×720, 25 fps, duration about 19.04 s, size about 995 KB.
+Expect `vp9`, 1280×720, 25 fps, about 19 s and 1 MB.

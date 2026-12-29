@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { nav } from "@/lib/site";
-import { outline } from "@/lib/mark";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
@@ -21,16 +20,7 @@ export function SiteHeader() {
         }
       }}
     >
-      <Link className="brand" href="/" onClick={close}>
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path d={outline} fill="currentColor" />
-          <g fill="var(--paper)">
-            <rect x="36" y="36" width="9" height="23" rx="4.5" />
-            <rect x="55" y="36" width="9" height="23" rx="4.5" />
-          </g>
-        </svg>
-        Skydocked
-      </Link>
+      <Link className="brand" href="/" onClick={close} aria-label="Skydocked" />
       <nav aria-label="Main" id="navigation" className={expanded ? "expanded" : ""}>
         {[...nav, { href: "/download", label: "Download" }].map(({ href, label }) => (
           <Link

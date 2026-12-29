@@ -123,9 +123,11 @@ function Skyline() {
       <use href={`#${star}`} transform="translate(856 100) scale(.65)" />
       <use href={`#${star}`} transform="translate(1087 33) scale(.88)" />
       <use href={`#${star}`} transform="translate(1110 50) scale(.43)" />
-      <g transform="translate(939 43) rotate(-10 64 65) scale(1.27)">
-        <Face />
-      </g>
+      <path
+        transform="translate(939 43) scale(1.27)"
+        fill="var(--curl)"
+        d="M75 13.75A44 44 0 1 0 94 50V27L78 39Q69 36 60 39L43 28V51Q43 62 54 68C26 73 20 49 31 32Q44 14 75 13.75Z"
+      />
       <path
         d="M863 137Q892 152 911 132"
         fill="none"
