@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 330" fill="none">
+  <defs>
+    <radialGradient id="body" cx=".36" cy=".24" r=".81">
+      <stop stop-color="#fff0bd"/><stop offset=".53" stop-color="#ffab50"/>
+      <stop offset=".89" stop-color="#e55c24"/><stop offset="1" stop-color="#ffab50"/>
+    </radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#e55c24" stop-opacity=".45"/><stop offset="1" stop-color="#e55c24" stop-opacity="0"/></radialGradient>
+    <g id="eye">
+      <rect x="-12" y="-22" width="24" height="44" rx="12" fill="#201e2a"/>
+      <ellipse cx="3" cy="-10" rx="4" ry="5" fill="white"/>
+    </g>
+    <path id="spark" d="M0 -17Q1 -2 14 0Q1 2 0 17Q-1 2 -14 0Q-1 -2 0 -17" fill="white"/>
+  </defs>
+  <ellipse cx="250" cy="298" rx="115" ry="15" fill="url(#shadow)"/>
+  <g transform="rotate(-15 250 165)" stroke="white" opacity=".6">
+    <ellipse cx="250" cy="165" rx="222" ry="71"/>
+    <ellipse cx="250" cy="165" rx="290" ry="103" stroke-dasharray="3 6"/>
+  </g>
+  <g transform="rotate(-7 250 155)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M367.9 132.2Q407.0 155.0 367.9 177.8Q328.8 200.5 328.7 245.7Q328.5 291.0 289.2 268.5Q250.0 246.0 210.8 268.5Q171.5 291.0 171.3 245.7Q171.2 200.5 132.1 177.8Q93.0 155.0 132.1 132.3Q171.2 109.5 171.3 64.3Q171.5 19.0 210.7 41.5Q250.0 64.0 289.2 41.5Q328.5 19.0 328.7 64.3Q328.8 109.5 367.9 132.2Z" fill="url(#body)"/>
+    <path d="M166 111Q165 69 210 71" stroke="white" stroke-width="10" opacity=".45"/>
+    <g transform="translate(250 151)">
+      <use href="#eye" x="-32"/><use href="#eye" x="32"/>
+      <g fill="white" opacity=".32"><ellipse cx="-59" cy="26" rx="14" ry="7"/><ellipse cx="59" cy="26" rx="14" ry="7"/></g>
+    </g>
+    <g transform="translate(250 224)">
+      <path d="M0 -5Q-29 -26 -81 -19L-75 29Q-40 23 0 40Q40 23 75 29L81 -19Q29 -26 0 -5Z" fill="#aa482b" opacity=".42"/>
+      <path d="M0 -11Q-29 -32 -81 -25L-75 23Q-40 17 0 34Q40 17 75 23L81 -25Q29 -32 0 -11Z" fill="#fffcf1"/>
+      <path d="M0 -10V31" stroke="#eed3a7" stroke-width="4"/>
+      <path d="M-65 -11Q-41 -13 -15 -4M-63 3Q-41 1 -25 7M15 11Q43 2 63 3" stroke="#b28b69" stroke-width="4"/>
+      <path d="M40 -14C30 -25 18 -11 40 0C62 -11 50 -25 40 -14Z" fill="#f25b49"/>
+    </g>
+  </g>
+  <use href="#spark" transform="translate(87 121) scale(.88)"/>
+  <use href="#spark" transform="translate(390 65)"/>
+  <use href="#spark" transform="translate(409 44) scale(.45)"/>
+  <use href="#spark" transform="translate(418 211) scale(.69)"/>
+  <use href="#spark" transform="translate(119 255) scale(.53)"/>
+</svg>

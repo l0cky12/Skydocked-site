@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 330" fill="none">
+  <defs>
+    <radialGradient id="body" cx=".36" cy=".24" r=".81">
+      <stop stop-color="#ffd4e7"/><stop offset=".53" stop-color="#ff79af"/>
+      <stop offset=".89" stop-color="#c42a72"/><stop offset="1" stop-color="#ff79af"/>
+    </radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#c42a72" stop-opacity=".45"/><stop offset="1" stop-color="#c42a72" stop-opacity="0"/></radialGradient>
+    <g id="eye">
+      <rect x="-12" y="-22" width="24" height="44" rx="12" fill="#201e2a"/>
+      <ellipse cx="3" cy="-10" rx="4" ry="5" fill="white"/>
+    </g>
+    <path id="spark" d="M0 -17Q1 -2 14 0Q1 2 0 17Q-1 2 -14 0Q-1 -2 0 -17" fill="white"/>
+  </defs>
+  <ellipse cx="250" cy="298" rx="115" ry="15" fill="url(#shadow)"/>
+  <g transform="rotate(-15 250 165)" stroke="white" opacity=".6">
+    <ellipse cx="250" cy="165" rx="222" ry="71"/>
+    <ellipse cx="250" cy="165" rx="290" ry="103" stroke-dasharray="3 6"/>
+  </g>
+  <g transform="rotate(-6 250 155)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M250 40C351 40 366 54 366 155S351 270 250 270S134 256 134 155S149 40 250 40Z" fill="url(#body)"/>
+    <path d="M157 111Q157 60 214 60" stroke="white" stroke-width="10" opacity=".45"/>
+    <g transform="translate(250 146)">
+      <use href="#eye" x="-32"/><use href="#eye" x="32"/>
+      <g fill="white" opacity=".32"><ellipse cx="-59" cy="26" rx="14" ry="7"/><ellipse cx="59" cy="26" rx="14" ry="7"/></g>
+    </g>
+    <g transform="translate(317 232) rotate(17)">
+      <rect x="-48" y="-58" width="96" height="116" rx="13" fill="#4c3251"/>
+      <rect x="-40" y="-49" width="80" height="98" rx="7" fill="#fff9ef"/>
+      <rect x="-22" y="-63" width="44" height="23" rx="6" fill="#ffbe47"/>
+      <path d="M-26 -16l5 6 11 -13M-26 8l5 6 11 -13" stroke="#159c86" stroke-width="5"/>
+      <circle cx="-18" cy="31" r="6" stroke="#c2b4c1" stroke-width="4"/>
+      <path d="M3 -16H25M3 8H25M3 31H17" stroke="#8e7994" stroke-width="5"/>
+    </g>
+  </g>
+  <use href="#spark" transform="translate(87 121) scale(.88)"/>
+  <use href="#spark" transform="translate(390 65)"/>
+  <use href="#spark" transform="translate(409 44) scale(.45)"/>
+  <use href="#spark" transform="translate(418 211) scale(.69)"/>
+  <use href="#spark" transform="translate(119 255) scale(.53)"/>
+</svg>

@@ -5,6 +5,7 @@ import { Portrait } from "@/components/catalog";
 import { AddBot } from "@/components/add-bot";
 import { Conversation } from "@/components/demo";
 import { examples } from "@/lib/examples";
+import { site } from "@/lib/site";
 type Props = { params: Promise<{ id: string }> };
 export function generateStaticParams() {
   return catalog.map(({ id }) => ({ id }));
@@ -20,6 +21,7 @@ export async function generateMetadata(props: Props) {
 export default async function Details(props: Props) {
   const bot = await readBot(props);
   const example = examples.find((e) => e.id === bot.id);
+  const external = new URL(bot.source.url).origin !== site.origin;
   return (
     <div className="wrap">
       <Link href="/bots" className="breadcrumb">
@@ -60,12 +62,22 @@ export default async function Details(props: Props) {
         <article>
           <h2>What you need</h2>
           <p>
-            Install a version of Skydocked that includes {bot.name} template v{bot.version}. Connect a model
-            to chat. Adding a bot grants no permissions.
+            Use a version of Skydocked that includes {bot.name} v{bot.version}. Connect a model to chat.
+            Adding a bot grants no permissions. You choose which apps to connect and which routines to run.
           </p>
           <p>Already have this bot? Skydocked opens it with your changes intact.</p>
         </article>
-        <p id="credits">Template adapted from a description by {bot.source.author}.</p>
+        <p id="credits">
+          Template adapted from a description by{" "}
+          {external ? (
+            <a className="textlink" href={bot.source.url} rel="noopener noreferrer">
+              {bot.source.author}
+            </a>
+          ) : (
+            bot.source.author
+          )}
+          .
+        </p>
       </div>
     </div>
   );
