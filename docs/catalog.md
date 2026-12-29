@@ -10,19 +10,22 @@ Only publish a bot after you review its JSON, artwork and desktop behavior. Rest
 4. Import the JSON in `src/lib/catalog.ts`. Add the record to `entries` with a category, short summary and tint. Keep the ID unique.
 5. Add the ID to `featuredIds` to spotlight the bot on Home and Bots. Array order sets the rotation order. One entry hides the arrows. An empty array hides the spotlight.
 6. For a branching demo, add a matching ID to `src/lib/examples.ts`. Otherwise the details page shows the example prompts and replies in the JSON. The demo picker alone never makes a bot installable.
-7. Review the template in the desktop project. Include it in the bundled templates registry and ship the matching version. Coordinate the website publication with the compatible app release.
+7. Run `npm test`, `npm run build` and `npm run test:e2e`. Publish the site after review. Skydocked builds with catalog downloads can install new IDs and versions without a desktop release.
 
 Check the details page at `/bots/<id>`. Test Add bot with a disposable profile. Check the catalog with search active and use the spotlight arrows to switch bots.
 
-## Check the desktop bundle
+## Check a new template
 
-The [five marketplace adaptations](marketplace-bots.md) and Dr. Eggbot share one catalog. The site serves the raw records in catalog order at `/v1/bots.json`. Each record also has a stable URL at `/v1/bots/<id>.json`.
+Skydocked reads `https://www.skydocked.com/v1/bots/<id>.json` when the requested ID and version are missing from its bundle. It sends only the ID. The download must match the version in the link. If someone opened an older page, have them refresh it and choose Add bot again.
 
-1. Build the website and start it on localhost. Check the catalog and the individual records.
-2. In the Skydocked desktop repository, run `node scripts/sync-bot-templates.mjs http://127.0.0.1:3000` against your local site. The default origin is `https://www.skydocked.com`. The script replaces the whole desktop bundle. Check the diff for missing bots, changed instructions and version mismatches.
-3. In the desktop project's app directory, run `node --test test/bot-templates.test.mjs test/template-startup.test.mjs test/home-templates.test.mjs`. Test with a disposable profile. Keep accounts disconnected and check that each new bot has no routines.
-4. Coordinate the site and app rollout. Confirm the catalog is reachable at `https://www.skydocked.com/bots` before directing users there. Older builds need an update to open new IDs. Keep the previous catalog available for those builds.
+Keep the version 1 fields in the existing records. Use an ID of up to 80 lowercase letters, digits and single hyphens. Keep the file under 64 KiB. Include 1 to 12 suggestions with labels of up to 200 characters. Use icons that the oldest supported build knows, such as `clock`, `page` and `mail`. Never reuse an ID for a different bot. Skydocked opens a previously installed bot by ID and keeps the user's edits.
 
-The website consumes the app's UUID fragment, removes it from the address bar and keeps it in memory while you navigate. A reload or new tab loses that context and requires confirmation for a new bot. Add bot sends only the ID, version and optional return code through the existing orbit-bot protocol. The app validates the profile, expiry and bundled template. A browser cannot reliably detect whether the app accepted the link.
+1. Open the published page on a disposable profile. Check that a direct link asks before creating a bot. Check the name and instructions. Leave apps disconnected and routines off.
+2. In another test profile, open Connect apps, choose Bot templates and add the bot within 15 minutes. Skydocked should add it without a second prompt. A reload of the catalog loses the return code.
+3. Edit the bot, restart Skydocked and open the link again. Check that the edits remain and only one bot exists.
 
-For Windows, run the installer. On Linux, launch the installed app once. A direct visit should prompt for the first install. The first successful return to the same profile within 15 minutes should add the bot automatically. Skydocked consumes that code. Open Bot templates in the app again to get a fresh code. Reopening the bot must keep its edits.
+Older builds only know bundled templates. Choose Set up manually after Add bot, then copy the instructions into a new bot. Manual setup does not link the bot to the catalog.
+
+## Optional offline bundle
+
+The full catalog at `/v1/bots.json` also feeds the desktop project's `node scripts/sync-bot-templates.mjs`. Run it only when refreshing the offline bundle for a desktop release. Review the diff and run the desktop template tests before committing it.

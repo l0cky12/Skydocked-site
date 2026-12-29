@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { catalog, cardInfo } from "@/lib/catalog";
 import { Portrait } from "@/components/catalog";
+import { ManualSetup } from "@/components/manual-setup";
 import { AddBot } from "@/components/add-bot";
 import { Conversation } from "@/components/demo";
 import { examples } from "@/lib/examples";
@@ -62,11 +63,12 @@ export default async function Details(props: Props) {
         <article>
           <h2>What you need</h2>
           <p>
-            Use a version of Skydocked that includes {bot.name} v{bot.version}. Connect a model to chat.
+            Connect a model to chat with {bot.name}.
             Adding a bot grants no permissions. You choose which apps to connect and which routines to run.
           </p>
-          <p>Already have this bot? Skydocked opens it with your changes intact.</p>
+          <p>Already added this template? Add bot reopens it and keeps your edits.</p>
         </article>
+        <ManualSetup name={bot.name} instructions={bot.instructions} />
         <p id="credits">
           Template adapted from a description by{" "}
           {external ? (

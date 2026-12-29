@@ -12,6 +12,7 @@ export type Bot = {
   category: string;
   summary: string;
   about: string;
+  instructions: string;
   tint: string;
   capabilities: { title: string; description: string }[];
   examples: { prompt: string; reply: string }[];

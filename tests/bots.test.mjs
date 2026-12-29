@@ -3,31 +3,33 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 
 const dir = new URL("../public/v1/bots/", import.meta.url);
-const ids = ["dr-eggbot", "email-inbox-manager", "overheard", "projects-manager", "researchy", "tradbot"];
-const versions = { "dr-eggbot": 3 };
+const files = await readdir(dir);
+const shapes = ["pebble", "clover", "trefoil", "petal", "ripple", "tile", "gem", "drop", "bean", "crest", "nova", "drift", "kite"];
+const colors = ["white", "brown", "red", "orange", "amber", "green", "teal", "blue", "purple", "pink", "grey"];
+const icons = ["clock", "mail", "page", "search", "calendar", "bell", "people", "terminal", "globe", "star"];
+const fields = ["schemaVersion", "id", "version", "name", "about", "shape", "color", "instructions", "suggestions", "examples", "capabilities", "source"];
 
-const records = Object.fromEntries(
-  await Promise.all(
-    ids.map(async (id) => [id, JSON.parse(await readFile(new URL(`${id}.json`, dir), "utf8"))]),
-  ),
-);
-
-test("the published records are exactly the six catalog bots", async () => {
-  assert.deepEqual(
-    (await readdir(dir)).sort(),
-    ids.map((id) => `${id}.json`).sort(),
-  );
-});
-
-for (const id of ids) {
-  test(`${id} is a valid template record`, () => {
-    const bot = records[id];
+for (const file of files) {
+  test(`${file} is a compatible template record`, async () => {
+    const data = await readFile(new URL(file, dir));
+    assert.ok(data.length <= 64 * 1024);
+    const bot = JSON.parse(data);
+    assert.deepEqual(Object.keys(bot).sort(), fields.toSorted());
+    assert.equal(file, `${bot.id}.json`);
+    assert.match(bot.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(bot.id.length <= 80);
     assert.equal(bot.schemaVersion, 1);
-    assert.equal(bot.id, id);
-    assert.equal(bot.version, versions[id] ?? 1);
+    assert.ok(Number.isSafeInteger(bot.version) && bot.version > 0);
+    assert.ok(shapes.includes(bot.shape));
+    assert.ok(colors.includes(bot.color));
+    assert.ok(Array.isArray(bot.suggestions) && bot.suggestions.length <= 12);
+    for (const { icon, label } of bot.suggestions) {
+      assert.ok(typeof label === "string" && label.trim() && label.length <= 200 && !label.includes("\0"));
+      assert.ok(icons.includes(icon), `Choose a suggestion icon supported by Skydocked: ${icon}`);
+    }
     for (const key of ["name", "about", "shape", "color", "instructions"]) {
       assert.equal(typeof bot[key], "string", key);
-      assert.ok(bot[key].trim(), key);
+      assert.ok(bot[key].trim() && !bot[key].includes("\0"), key);
     }
     assert.ok(bot.name.length <= 40);
     assert.ok(bot.about.length <= 400);
@@ -39,9 +41,3 @@ for (const id of ids) {
     assert.ok(bot.source.author);
   });
 }
-
-test("install records carry no connections or schedules", () => {
-  for (const bot of Object.values(records)) {
-    for (const key of ["apps", "routines", "permissions"]) assert.ok(!(key in bot), bot.id);
-  }
-});
