@@ -31,6 +31,12 @@ The website reads `releases.json` from the latest GitHub release of this reposit
 
 To go back to an older version, run `gh release edit v1.1.0 --repo l0cky12/Skydocked-site --latest`. The site then reads the manifest of that release.
 
+## Nightly builds
+
+The desktop repository's **Nightly** workflow uploads each good build to the `nightly` release here, with its own `nightly.json`. The download page shows the newest one below the normal packages. It shows nothing while that release does not exist. The release is a pre-release, so it never becomes the latest release that the site reads `releases.json` from. Do not mark it as latest.
+
+To take the nightly off the site, run `gh release delete nightly --repo l0cky12/Skydocked-site`.
+
 ## Use other storage instead
 
 Set `SKYDOCKED_RELEASES_BASE_URL` to read from storage under skydocked.com. An empty value turns downloads off. The rest of this page describes that setup with Cloudflare R2. It is not in use.

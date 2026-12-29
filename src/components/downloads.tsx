@@ -29,6 +29,36 @@ function Checksum({ hash }: { hash: string }) {
     </div>
   );
 }
+/** Nothing until the first nightly is published. */
+export function NightlyDownload({ nightly }: { nightly?: Release }) {
+  const file = nightly?.files.find((f) => f.kind === "windows");
+  if (!nightly || !file) return null;
+  const [year, month, day] = nightly.date.split("-").map(Number);
+  const built = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+  return (
+    <section className="nightly" aria-labelledby="nightly">
+      <p>
+        Want new features early? Skydocked Nightly is a separate Windows app with the newest changes. It keeps
+        its own chats, so you can use it beside Skydocked. Expect some things to break.
+      </p>
+      <article className="package">
+        <div className="pack">
+          <div>
+            <h2 id="nightly">Skydocked Nightly</h2>
+            <p>Windows 11 · built {built}</p>
+          </div>
+          <a href={file.url} className="add" download aria-label="Download Skydocked Nightly">
+            Download
+          </a>
+        </div>
+        <Checksum hash={file.sha256} />
+      </article>
+    </section>
+  );
+}
 export function Downloads({ releases }: { releases: Release[] }) {
   const os = usePlatform();
   const ordered = os === "Linux" ? [...packages.slice(1), packages[0]] : packages;

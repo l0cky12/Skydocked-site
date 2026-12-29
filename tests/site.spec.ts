@@ -110,7 +110,7 @@ test("real screenshots, captioned video, and platform choices", async ({ page })
     );
     await page.goto("/download");
     await expect(page.locator(".pack h2").first()).toContainText(platform === "Win32" ? "Windows" : "Debian");
-    await expect(page.locator(".pack")).toHaveCount(4);
+    await expect(page.locator(".prose > .package")).toHaveCount(4);
   }
 });
 test("catalog search, filters and spotlight independence", async ({ page }) => {
@@ -192,12 +192,13 @@ test("only published installers and checksums are linked", async ({ page, reques
   await page.goto("/download");
   const links = page.locator(".package a[download]");
   if (!process.env.SAMPLE_RELEASE) {
-    // The live feed decides which packages have a link.
-    await expect(page.locator(".package")).toHaveCount(4);
+    // The live feed decides which packages have a link, and whether there is a nightly.
+    await expect(page.locator(".prose > .package")).toHaveCount(4);
     for (const link of await links.all()) await expect(link).toHaveAttribute("href", /^\/downloads\/\d/);
     return;
   }
-  await expect(links).toHaveCount(4);
+  await expect(links).toHaveCount(5);
+  await expect(page.locator(".nightly")).toContainText("built January 3, 2026");
   for (const link of await links.all()) {
     const href = (await link.getAttribute("href"))!;
     const res = await request.get(href);
@@ -207,6 +208,12 @@ test("only published installers and checksums are linked", async ({ page, reques
       .digest("hex");
     await expect(link.locator("xpath=ancestor::article").locator("code")).toHaveText(checksum);
   }
+  const nightly = (day: number) =>
+    `/downloads/1.2.0-nightly.2026010${day}.1/Skydocked-Nightly_1.2.0-nightly.2026010${day}.1_x64-setup.exe`;
+  await expect(page.locator(".nightly a[download]")).toHaveAttribute("href", nightly(3));
+  // A page that someone opened yesterday still links to the nightly before.
+  expect((await request.get(nightly(2))).ok()).toBeTruthy();
+  expect((await request.get(nightly(1))).status()).toBe(404);
   expect((await request.get("/downloads/1.2.0/unknown.exe")).status()).toBe(404);
   await page.goto("/changelog");
   await expect(page.locator(".release")).toHaveCount(1);

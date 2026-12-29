@@ -1,19 +1,20 @@
 import Link from "next/link";
-import { getReleases } from "@/lib/releases";
+import { getNightlies, getReleases } from "@/lib/releases";
 import { Sky } from "@/components/sky";
-import { Downloads } from "@/components/downloads";
+import { Downloads, NightlyDownload } from "@/components/downloads";
 export const metadata = {
   title: "Download",
   description: "Choose a Skydocked installer for Windows or Linux and check your download.",
 };
 export default async function Download() {
-  const releases = await getReleases();
+  const [releases, [nightly]] = await Promise.all([getReleases(), getNightlies()]);
   return (
     <>
       <Sky title="Download" />
       <div className="wrap">
         <div className="prose">
           <Downloads releases={releases} />
+          <NightlyDownload nightly={nightly} />
           <Link className="textlink" href="/changelog">
             View changelog →
           </Link>
