@@ -128,30 +128,62 @@ test("catalog search, filters and spotlight independence", async ({ page }) => {
     await page.locator(".prev").click();
   } else await expect(page.locator(".turn")).toHaveCount(0);
 });
-for (const code of ["", "invalid", "0d335000-c296-4087-9c7e-c8f596de8cf0"]) {
-  test(`launch only a bundled template with ${code || "no return"}`, async ({ page, request }) => {
-    const session = await page.context().newCDPSession(page);
-    await session.send("Page.enable");
-    const launches: string[] = [];
-    session.on("Page.frameRequestedNavigation", (e) => {
-      if (e.url.startsWith("orbit-bot:")) launches.push(e.url);
+for (const bot of catalog) {
+  for (const code of ["", "invalid", "0d335000-c296-4087-9c7e-c8f596de8cf0"]) {
+    test(`launch ${bot.id} v${bot.version} from card and details with ${code || "no return"}`, async ({
+      page,
+      request,
+    }) => {
+      const session = await page.context().newCDPSession(page);
+      await session.send("Page.enable");
+      const launches: string[] = [];
+      session.on("Page.frameRequestedNavigation", (e) => {
+        if (e.url.startsWith("orbit-bot:")) launches.push(e.url);
+      });
+      const manifest = await (await request.get("/v1/bots/" + bot.id + ".json")).json();
+      expect(manifest.id).toBe(bot.id);
+      expect(manifest.version).toBe(bot.version);
+      const url = `orbit-bot://install/${bot.id}/${bot.version}` + (code.length === 36 ? "?from=" + code : "");
+      const start = "/bots" + (code ? "#from=" + code : "");
+      const tile = page.locator(".tile", { has: page.locator(`a[href="/bots/${bot.id}"]`) });
+      await page.goto(start);
+      await expect(page).toHaveURL(/\/bots$/);
+      await tile.locator(".big").click();
+      await expect(page).toHaveURL(new RegExp("/bots/" + bot.id + "$"));
+      expect(launches).toEqual([]);
+      await page.getByRole("button", { name: `Add bot: ${bot.name}` }).click();
+      await expect(page.getByRole("status")).toContainText("try again");
+      await expect.poll(() => launches).toEqual([url]);
+
+      await page.goto(start);
+      await expect(page).toHaveURL(/\/bots$/);
+      await tile.getByRole("button", { name: `Add bot: ${bot.name}` }).click();
+      await expect(tile.getByRole("status")).toContainText("try again");
+      await expect.poll(() => launches).toEqual([url, url]);
     });
-    const bot = catalog[0];
-    const manifest = await (await request.get("/v1/bots/" + bot.id + ".json")).json();
-    expect(manifest.version).toBe(bot.version);
-    await page.goto("/bots" + (code ? "#from=" + code : ""));
-    await page.locator(".tile .big").first().click();
-    await expect(page).toHaveURL(new RegExp("/bots/" + bot.id + "$"));
-    expect(launches).toEqual([]);
-    await page.getByRole("button", { name: /Add bot/ }).click();
-    await expect(page.getByRole("status")).toContainText("try again");
-    await expect
-      .poll(() => launches)
-      .toEqual([
-        `orbit-bot://install/${bot.id}/${bot.version}` + (code.length === 36 ? "?from=" + code : ""),
-      ]);
-  });
+  }
 }
+test("bots.json lists the published records in catalog order", async ({ request }) => {
+  const res = await request.get("/v1/bots.json");
+  expect(res.ok()).toBeTruthy();
+  expect(res.headers()["content-type"]).toContain("application/json");
+  const list = await res.json();
+  expect(list.map((r: { id: string }) => r.id)).toEqual(catalog.map((b) => b.id));
+  for (const record of list) {
+    expect(record).toEqual(await (await request.get("/v1/bots/" + record.id + ".json")).json());
+    for (const key of ["category", "summary", "tint"]) expect(record).not.toHaveProperty(key);
+  }
+});
+test("details credit the original author and link their source", async ({ page }) => {
+  for (const bot of catalog) {
+    await page.goto("/bots/" + bot.id);
+    const credit = page.locator("#credits");
+    await expect(credit).toContainText(bot.source.author);
+    const link = credit.locator("a");
+    if (bot.id === "dr-eggbot") await expect(link).toHaveCount(0);
+    else await expect(link).toHaveAttribute("href", bot.source.url);
+  }
+});
 test("only published installers and checksums are linked", async ({ page, request }) => {
   await page.goto("/download");
   const links = page.locator(".package a[download]");
