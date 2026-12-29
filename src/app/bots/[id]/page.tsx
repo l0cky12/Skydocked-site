@@ -23,6 +23,7 @@ export default async function Details(props: Props) {
   const bot = await readBot(props);
   const example = examples.find((e) => e.id === bot.id);
   const external = new URL(bot.source.url).origin !== site.origin;
+  const other = bot.additionalListing;
   return (
     <div className="wrap">
       <Link href="/bots" className="breadcrumb">
@@ -34,6 +35,7 @@ export default async function Details(props: Props) {
           <div className="eyebrow">{bot.category}</div>
           <h1 className="botname">{bot.name}</h1>
           <p>{bot.about}</p>
+          {bot.setup && <p className="fine wrap-anywhere">{bot.setup}</p>}
           <div className="tools">
             <AddBot {...cardInfo(bot)} />
             <Link href="/download" className="textlink">
@@ -61,24 +63,31 @@ export default async function Details(props: Props) {
           </article>
         ))}
         <article>
-          <h2>What you need</h2>
+          <h2>After you add the bot</h2>
           <p>
-            Connect a model to chat with {bot.name}.
-            Adding a bot grants no permissions. You choose which apps to connect and which routines to run.
+            Choose a model to chat with {bot.name}. Adding a bot grants no permissions.
+            Connect accounts in Apps and review schedules in Routines before you enable them.
           </p>
           <p>Already added this template? Add bot reopens it and keeps your edits.</p>
         </article>
         <ManualSetup name={bot.name} instructions={bot.instructions} />
         <p id="credits">
-          Template adapted from a description by{" "}
+          {bot.listing ? "Adapted from " : "Template adapted from a description by "}
           {external ? (
             <a className="textlink" href={bot.source.url} rel="noopener noreferrer">
-              {bot.source.author}
+              {bot.listing && `${bot.listing} by `}{bot.source.author}
             </a>
           ) : (
             bot.source.author
           )}
-          .
+          {other && (
+            <>
+              {" "}and{" "}
+              <a className="textlink" href={other.url} rel="noopener noreferrer">
+                {other.title} by {other.author}
+              </a>
+            </>
+          )}.
         </p>
       </div>
     </div>

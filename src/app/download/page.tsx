@@ -32,6 +32,11 @@ export default async function Download() {
               installing or updating it. Return to the bot page, choose Add bot and allow your browser to open
               Skydocked.
             </p>
+            <p>
+              Skydocked downloads templates it doesn’t have. If a template has changed, refresh the bot
+              page and try again. If your version asks for an update or the download fails, choose
+              Set up manually on the bot page.
+            </p>
           </details>
         </div>
       </div>

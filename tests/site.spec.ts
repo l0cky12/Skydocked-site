@@ -130,6 +130,50 @@ test("catalog search, filters and spotlight independence", async ({ page }) => {
     await page.locator(".prev").click();
   } else await expect(page.locator(".turn")).toHaveCount(0);
 });
+test("original listing names find the adaptation and its setup before Add bot", async ({ page }) => {
+  const listings = [
+    ["Email Inbox Manager", "email-inbox-manager", /Gmail.*paste an email/],
+    ["NYC Parent", "tradbot", /Paste your plans.*Google Calendar.*optional/],
+    ["The Morning Newspaper", "morning-briefing", /Gmail.*Google Calendar.*paste/],
+    ["Your 2027 Jumpstart Bot", "year-ahead-planner", /pasted notes.*Google Sheets/],
+    ["Year Wrapped", "year-in-review", /photos.*Google Slides/],
+    ["Chief Health Officer", "daily-workout-coach", /paste.*can’t sync/],
+    ["Flora", "houseplant-care", /plant name or photo/],
+    ["Love", "date-and-gift-planner", /Gmail.*copy/],
+    ["Deal Hunting", "best-price-finder", /postal code/],
+    ["Credit Card Max", "card-rewards-helper", /Never share card numbers/],
+    ["Webby", "website-updater", /GitHub.*pull requests.*paste/],
+    ["Tech Demos", "code-demo-builder", /Node.js or Python.*GitHub is optional/],
+    ["Import Bot", "ai-setup-importer", /export.*Review bot/],
+    ["skippy", "sf-street-cleaning", /cross streets.*side/],
+    ["dial bot", "ai-phone-caller", /paid Bland AI.*BLAND_API_KEY.*Vault/],
+    ["Home robots", "home-robot-control", /Home Assistant.*same network.*HOME_ASSISTANT_TOKEN.*Vault/],
+  ] as const;
+  for (const [query, id, setup] of listings) {
+    await page.goto("/bots");
+    await page.getByRole("searchbox").fill(query);
+    const result = page.locator(".tile .big");
+    await expect(result).toHaveAttribute("href", "/bots/" + id);
+    await result.click();
+    await expect(page.locator(".spot:has(h1)")).toContainText(new RegExp(setup.source + ".*Add bot", "s"));
+    await expect(page.locator("#credits")).toContainText(query);
+  }
+});
+test("tool searches respect the category and cards flag prerequisites", async ({ page }) => {
+  await page.goto("/bots");
+  const search = page.getByRole("searchbox");
+  const cards = page.locator(".tile");
+  await search.fill("  gitHUB  ");
+  await expect(cards.locator("h2")).toHaveText(["Website Updater", "Code Demo Builder"]);
+  await page.locator(".categories").getByText("Build").click();
+  await expect(cards.locator("h2")).toHaveText(["Code Demo Builder"]);
+  await search.fill("Flora");
+  await page.getByText("Clear filters").click();
+  await search.fill("Vault");
+  await expect(cards).toHaveText([/paid Bland AI/, /Home Assistant on the same network/]);
+  await search.fill("Tradbot");
+  await expect(cards.locator("h2")).toHaveText(["School and Family Organizer"]);
+});
 for (const bot of catalog) {
   for (const code of ["", "invalid", "0d335000-c296-4087-9c7e-c8f596de8cf0"]) {
     test(`launch ${bot.id} v${bot.version} from card and details with ${code || "no return"}`, async ({
@@ -183,9 +227,13 @@ test("details credit the original author and link their source", async ({ page }
     await page.goto("/bots/" + bot.id);
     const credit = page.locator("#credits");
     await expect(credit).toContainText(bot.source.author);
-    const link = credit.locator("a");
-    if (bot.id === "dr-eggbot") await expect(link).toHaveCount(0);
-    else await expect(link).toHaveAttribute("href", bot.source.url);
+    if (bot.id === "dr-eggbot") await expect(credit.locator("a")).toHaveCount(0);
+    else await expect(credit.getByRole("link", { name: bot.source.author })).toHaveAttribute("href", bot.source.url);
+    if (bot.id === "tradbot") {
+      await expect(credit.getByRole("link", { name: "NYC Parent by Dennison" })).toHaveAttribute(
+        "href", "https://grok.com/marketplace/bots/nyc-parent",
+      );
+    }
   }
 });
 test("only published installers and checksums are linked", async ({ page, request }) => {

@@ -110,8 +110,8 @@ export function Gallery({ bots }: { bots: CardInfo[] }) {
   const results = bots.filter(
     (bot) =>
       (category === "All bots" || category === bot.category) &&
-      [bot.name, bot.category, bot.summary, bot.about]
-        .join(" ")
+      [bot.name, bot.category, bot.summary, bot.about, bot.keywords]
+        .join("\n")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
@@ -133,7 +133,7 @@ export function Gallery({ bots }: { bots: CardInfo[] }) {
           <input
             type="search"
             aria-label="Search bots"
-            placeholder="Search bots"
+            placeholder="Search by name or tool"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

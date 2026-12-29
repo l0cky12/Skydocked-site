@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           <section className="scroll-mt-20" id="google">
             <h2>What Skydocked accesses in Google</h2>
             <p>
-              In <em>Connect apps</em>, you can connect one Google app or review all nine together. Google
+              In <em>Apps</em>, you can connect one Google app or review all nine together. Google
               handles sign-in. Skydocked uses your email address and Google account ID to show which account a
               Bot will use. You can choose a different default account for each app.
             </p>
@@ -117,7 +117,7 @@ export default function PrivacyPage() {
             <h2>Disconnect and delete data</h2>
             <ol>
               <li>
-                Open <em>Connect apps</em> and choose <em>Remove</em> beside the account in each app you want
+                Open <em>Apps</em> and choose <em>Remove</em> beside the account in each app you want
                 to disconnect. Removing the last connection for an account deletes Skydocked’s saved sign-in
                 and asks Google to revoke access. This can affect other clients in the same Google Cloud
                 project.

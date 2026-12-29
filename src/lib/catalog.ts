@@ -31,6 +31,10 @@ export type Bot = {
   capabilities: { title: string; description: string }[];
   examples: { prompt: string; reply: string }[];
   source: { author: string; url: string };
+  listing?: string;
+  additionalListing?: { title: string; author: string; url: string };
+  aliases?: string[];
+  setup?: string;
 };
 
 const entries = [
@@ -42,12 +46,16 @@ const entries = [
   },
   {
     record: emailInboxManager,
+    listing: "Email Inbox Manager",
+    setup: "Connect Gmail in Apps to sort your inbox, or paste an email for a reply you can copy. Slack is optional for context.",
     category: "Email",
     summary: "Sort your Gmail and draft replies in your voice. You press Send.",
     tint: "#5aa9ff",
   },
   {
     record: overheard,
+    listing: "Overheard",
+    aliases: ["Slack"],
     category: "Research",
     summary: "Find out who mentioned you or your brand, with links to each post.",
     tint: "#3fd0c0",
@@ -60,98 +68,138 @@ const entries = [
   },
   {
     record: researchy,
+    listing: "Researchy",
+    aliases: ["web search"],
     category: "Research",
     summary: "Look into a question or check a claim, with a source for every finding.",
     tint: "#a98bff",
   },
   {
     record: tradbot,
+    listing: "Tradbot",
+    additionalListing: { title: "NYC Parent", author: "Dennison", url: "https://grok.com/marketplace/bots/nyc-parent" },
+    setup: "Paste your plans or share a photo of the family calendar. Gmail and Google Calendar are optional.",
     category: "Home",
     summary: "Track school forms, bills, RSVPs and activities. Spot pickup conflicts.",
     tint: "#ff9a3c",
   },
   {
     record: morningBriefing,
+    listing: "The Morning Newspaper",
+    setup: "Share your city and news topics. Connect Gmail and Google Calendar if you like, or paste your plans and messages.",
     category: "Planning",
     summary: "See your day, email, weather and news on one page.",
     tint: "#ffb340",
   },
   {
     record: yearAheadPlanner,
+    listing: "Your 2027 Jumpstart Bot",
+    setup: "Start with your goals or pasted notes. Gmail, Google Calendar, Google Docs, Google Sheets and Slack are optional. Connect Google Slides for a plain text deck.",
     category: "Planning",
     summary: "Turn your goals and current work into a short plan for the year.",
     tint: "#5aa9ff",
   },
   {
     record: yearInReview,
+    listing: "Year Wrapped",
+    setup: "Share memories, notes or photos. Gmail, Google Calendar, Google Docs, Slack and your code host are optional. Connect Google Slides for a plain text deck.",
     category: "Planning",
     summary: "Look back at what you did this year in a private recap.",
     tint: "#a98bff",
   },
   {
     record: dailyWorkoutCoach,
+    listing: "Chief Health Officer",
+    aliases: ["fitness", "exercise"],
+    setup: "Type or paste your workout results, or share a screenshot. The bot can’t sync with a watch or fitness app.",
     category: "Health",
     summary: "Check in each day and adjust the next workout if you missed one.",
     tint: "#ff6b6b",
   },
   {
     record: houseplantCare,
+    listing: "Flora",
+    aliases: ["watering"],
+    setup: "Start with a plant name or photo, where it sits and when you last watered it. No app connection needed.",
     category: "Home",
     summary: "Keep a care log for each plant and see what needs attention.",
     tint: "#4fd08a",
   },
   {
     record: dateAndGiftPlanner,
+    listing: "Love",
+    setup: "Share the occasion and your budget. Google Calendar is optional for dates. Connect Gmail for drafts or copy the message from chat.",
     category: "Home",
     summary: "Plan dates, remember occasions and choose gifts.",
     tint: "#ff7ab8",
   },
   {
     record: bestPriceFinder,
+    listing: "Deal Hunting",
+    aliases: ["web search", "deals"],
+    setup: "Give the exact product for a live web search. Add your region or postal code for shipping and tax. Without it, you’ll see item prices only.",
     category: "Shopping",
     summary: "Compare the full price across stores, with shipping and tax.",
     tint: "#3fd0c0",
   },
   {
     record: cardRewardsHelper,
+    listing: "Credit Card Max",
+    aliases: ["cashback", "points"],
+    setup: "List your cards by name. No bank connection needed. Never share card numbers, PINs or bank logins.",
     category: "Shopping",
     summary: "Know which of your credit cards to use, and use perks in time.",
     tint: "#aab2c0",
   },
   {
     record: websiteUpdater,
+    listing: "Webby",
+    setup: "Connect the site’s GitHub repository for pull requests. Vercel is optional for preview checks. Without GitHub, share a public URL for copy you can paste.",
     category: "Work",
     summary: "Write and update pages on your website. You approve each change.",
     tint: "#5aa9ff",
   },
   {
     record: aiPhoneCaller,
+    listing: "dial bot",
+    aliases: ["bland.ai"],
+    setup: "Calls require a paid Bland AI account. Save BLAND_API_KEY in Settings → Vault, never in chat. Without a key, you can still draft a call plan.",
     category: "Work",
-    summary: "Have a phone call made for you and get a report. It asks before it dials.",
+    summary: "Approve each call and get a report. Calls require a paid Bland AI account.",
     tint: "#4fd08a",
   },
   {
     record: codeDemoBuilder,
+    listing: "Tech Demos",
+    aliases: ["Hacker News", "npm"],
+    setup: "Install the tools your demo needs, such as Node.js or Python, system-wide. Builds run in your workspace. GitHub is optional for publishing.",
     category: "Build",
     summary: "Find a new coding library and build a small working demo.",
     tint: "#a98bff",
   },
   {
     record: aiSetupImporter,
+    listing: "Import Bot",
+    setup: "Paste instructions or attach an export with secrets removed. No account connection needed. Choose Review bot to create each bot.",
     category: "Build",
     summary: "Bring your setup from ChatGPT, Claude or Codex into Skydocked.",
     tint: "#3fd0c0",
   },
   {
     record: sfStreetCleaning,
+    listing: "skippy",
+    aliases: ["DataSF", "street sweeping", "parking"],
+    setup: "Give the San Francisco street, cross streets and side of the block. The bot needs internet access to check the city schedule. Check posted signs too.",
     category: "Home",
     summary: "Know when to move your car for street cleaning in San Francisco.",
     tint: "#dfe6f2",
   },
   {
     record: homeRobotControl,
+    listing: "Home robots",
+    setup: "Add the robot to Home Assistant on the same network as Skydocked. Save a long-lived access token as HOME_ASSISTANT_TOKEN in Settings → Vault, never in chat.",
     category: "Home",
-    summary: "Start, pause or dock a robot vacuum or mower with Home Assistant.",
+    summary: "Control a vacuum or mower. Requires Home Assistant on the same network.",
     tint: "#ff9a3c",
   },
 ];
@@ -163,7 +211,11 @@ export const featuredIds = ["dr-eggbot"];
 
 export function cardInfo(bot: Bot) {
   const { id, name, version, category, summary, about, tint } = bot;
-  return { id, name, version, category, summary, about, tint };
+  const keywords = [
+    id, bot.listing, bot.source.author, bot.additionalListing?.title, bot.additionalListing?.author,
+    bot.setup, ...(bot.aliases ?? []),
+  ].join(" ");
+  return { id, name, version, category, summary, about, tint, keywords };
 }
 export type CardInfo = ReturnType<typeof cardInfo>;
 

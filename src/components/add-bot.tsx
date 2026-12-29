@@ -38,7 +38,8 @@ export function AddBot({ id, name, version }: { id: string; name: string; versio
       </button>
       {help && (
         <div className="launch-help" role="status">
-          Allow your browser to open Skydocked. Asked to update?{" "}
+          Allow your browser to open Skydocked. If the template changed, refresh this page and try again.
+          Can’t download it?{" "}
           <Link href={`/bots/${id}#manual-setup`}>Set up manually</Link>. If nothing opens,{" "}
           <Link href="/download">install Skydocked</Link>, start it once and{" "}
           <button onClick={launch}>try again</button>.
