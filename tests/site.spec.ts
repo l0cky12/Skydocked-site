@@ -35,7 +35,8 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
           }),
         );
       });
-      await expect(page.locator("body")).not.toContainText(/github|grokbot|pricing/i);
+      const usesGitHub = ["/bots/website-updater", "/bots/code-demo-builder"].includes(route);
+      await expect(page.locator("body")).not.toContainText(usesGitHub ? /grokbot|pricing/i : /github|grokbot|pricing/i);
       await expect(page.locator('[href*="github"], [content*="github"],dialog')).toHaveCount(0);
       for (const mode of ["dark", "light"]) {
         await expect(page.locator("html")).toHaveClass(mode === "dark" ? "dark" : "");
@@ -287,7 +288,7 @@ test("blocked clipboard access selects the instructions for manual copying", asy
   await page.goto("/bots/researchy");
   await page.getByRole("button", { name: "Copy instructions" }).click();
   await expect(page.getByText(/Press Ctrl\+C/)).toBeVisible();
-  const field = page.getByLabel("Researchy instructions");
+  const field = page.getByLabel("Research and Fact Check instructions");
   await expect(field).toBeFocused();
   expect(await field.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
     catalog.find((bot) => bot.id === "researchy")!.instructions,
