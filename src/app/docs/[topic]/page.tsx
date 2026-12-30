@@ -1,3 +1,4 @@
+import { BreadcrumbData } from "@/components/structured-data";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,6 +24,7 @@ export default async function TopicPage(props: Props) {
   const topic = await readTopic(props);
   return (
     <>
+      <BreadcrumbData items={[["Docs", "/docs"], [topic.title, "/docs/" + topic.slug]]} />
       <div className="docs-sky">
         <DocsSearch entries={searchEntries} />
       </div>

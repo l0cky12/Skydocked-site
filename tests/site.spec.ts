@@ -21,6 +21,11 @@ const routes = [
 ];
 for (const width of [320, 375, 768, 1024, 1440, 1920]) {
   test(`direct navigation, both themes at ${width}px`, async ({ page }) => {
+    if (!process.env.SITE_URL) {
+      await page.route("/_vercel/insights/script.js", (route) =>
+        route.fulfill({ contentType: "application/javascript", body: "" }),
+      );
+    }
     const failures: string[] = [];
     page.on("pageerror", (e) => failures.push(e.message));
     page.on("response", (r) => {
@@ -431,6 +436,7 @@ for (const width of [375, 1280]) {
       "Group chats",
       "Routines",
       "Connected apps",
+      "Desktop compatibility",
     ]);
     await expect(page.locator("main")).not.toContainText(/eggbot|permissions|\bfiles\b/i);
     await expect(page.locator('main [href*="eggbot"], main [src*="eggbot"]')).toHaveCount(0);
@@ -497,7 +503,7 @@ test("FAQ opens from the footer and answers expand with the keyboard", async ({ 
   await expect(page).toHaveURL(/\/faq$/);
   await expect(page.getByRole("heading", { name: "FAQ" })).toBeVisible();
   const answers = page.locator("main details");
-  await expect(answers).toHaveCount(5);
+  await expect(answers).toHaveCount(7);
   await expect(page.locator("main details[open]")).toHaveCount(1);
   await expect(answers.first().getByRole("link", { name: "browser demo" })).toBeVisible();
   for (const answer of await answers.all()) {
@@ -509,4 +515,41 @@ test("FAQ opens from the footer and answers expand with the keyboard", async ({ 
   }
   await page.getByRole("link", { name: "Read the privacy policy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
+});
+
+test("sitemap pages have clean canonicals and matching structured data", async ({ request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]));
+  expect(urls.length).toBeGreaterThan(0);
+  for (const url of urls) {
+    const response = await request.get(url.pathname + "?utm_source=test");
+    expect(response.status(), url.pathname).toBe(200);
+    const html = await response.text();
+    const canonicals = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+    expect(canonicals.map((match) => new URL(match[1]).href), url.pathname).toEqual([url.href]);
+    const script = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    if (url.pathname === "/") {
+      const graph = JSON.parse(script![1])["@graph"];
+      expect(graph.map((node: { "@type": string }) => node["@type"])).toEqual([
+        "Organization", "WebSite", "SoftwareApplication",
+      ]);
+    } else if (/^\/(bots|docs)\//.test(url.pathname)) {
+      const crumbs = JSON.parse(script![1]);
+      expect(crumbs["@type"]).toBe("BreadcrumbList");
+      expect(crumbs.itemListElement.at(-1).item).toBe(url.href);
+    }
+  }
+});
+
+test("platform guidance links to downloads and model setup", async ({ page }) => {
+  await page.goto("/faq");
+  await page.getByText("Which platforms are supported?").click();
+  await page.getByRole("link", { name: "compare platform limits" }).click();
+  await expect(page.locator("#compatibility")).toBeInViewport();
+  await expect(page.getByRole("table")).toContainText("0.2.0");
+  await page.getByRole("link", { name: "Check available downloads" }).click();
+  await expect(page).toHaveURL(/\/download$/);
+  await page.getByRole("link", { name: "Compare platform support" }).click();
+  await page.getByRole("link", { name: "Ollama", exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/models\/use-ollama$/);
 });

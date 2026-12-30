@@ -3,8 +3,9 @@ import { getNightlies, getReleases } from "@/lib/releases";
 import { Sky } from "@/components/sky";
 import { Downloads, NightlyDownload } from "@/components/downloads";
 export const metadata = {
-  title: "Download",
-  description: "Choose a Skydocked installer for Windows or Linux and check your download.",
+  alternates: { canonical: "/download" },
+  title: "Download the desktop app",
+  description: "Check Windows and Linux package availability, download a published installer and verify its checksum.",
 };
 export default async function Download() {
   const [releases, [nightly]] = await Promise.all([getReleases(), getNightlies()]);
@@ -14,6 +15,10 @@ export default async function Download() {
       <div className="wrap">
         <div className="prose">
           <Downloads releases={releases} />
+          <p>
+            <Link href="/features#compatibility">Compare platform support</Link> or follow the{" "}
+            <Link href="/docs/installing/install-on-windows">Windows installation guide</Link>.
+          </p>
           <NightlyDownload nightly={nightly} />
           <Link className="textlink" href="/changelog">
             View changelog →

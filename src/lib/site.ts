@@ -2,9 +2,9 @@ export const site = {
   name: "Skydocked",
   origin: "https://www.skydocked.com",
   support: "vernondustin047@gmail.com",
-  title: "Skydocked · A bot of your own",
+  title: "Skydocked · Personal AI bots for your desktop",
   description:
-    "Skydocked is a desktop app for personal AI bots on Windows and Linux. Try a sample chat in your browser.",
+    "Create personal AI bots, automate routines and connect your apps. Run models locally with Ollama or use a hosted provider. Try the browser demo.",
 };
 
 export const nav = [

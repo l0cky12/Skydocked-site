@@ -1,3 +1,4 @@
+import { ProductData } from "@/components/structured-data";
 import { Orbit } from "@/components/sky";
 import Link from "next/link";
 import { ScreenTour } from "@/components/screen-tour";
@@ -7,13 +8,16 @@ import { examples } from "@/lib/examples";
 import { featured } from "@/lib/catalog";
 import { Spotlight } from "@/components/catalog";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   return (
     <>
+      <ProductData />
       <section className="hero">
         <Orbit />
         <h1>
-          A bot of <span>your own.</span>
+          Your own <span>AI bots.</span>
         </h1>
         <p>
           Skydocked is a desktop app for personal AI bots. Each bot has its own instructions, and they all
@@ -68,7 +72,7 @@ export default function Home() {
         <Spotlight bots={featured} />
       </section>
       <section className="outro">
-        <h2>Skydocked for Windows and Linux</h2>
+        <h2>Get Skydocked for your desktop</h2>
         <DownloadLink />
       </section>
     </>

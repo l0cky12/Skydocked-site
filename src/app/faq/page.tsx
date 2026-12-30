@@ -3,9 +3,9 @@ import { Sky } from "@/components/sky";
 import { site } from "@/lib/site";
 
 export const metadata = {
-  title: "FAQ",
-  description: "How to get started with Skydocked, try the demo, connect accounts and understand AI costs and privacy.",
   alternates: { canonical: "/faq" },
+  title: "FAQ about AI costs, privacy and setup",
+  description: "How to get started with Skydocked, try the demo, connect accounts and understand AI costs and privacy.",
 };
 
 export default function FAQ() {
@@ -25,29 +25,51 @@ export default function FAQ() {
           <details>
             <summary>Do I need an account?</summary>
             <p>
-              You can try the demo without an account. If you connect a Google app on your desktop,
+              The demo needs no account. For desktop chats, you can use a local model, a provider API key
+              or a <Link href="/docs/models/use-a-subscription">compatible subscription</Link>. If you connect a Google app on your desktop,
               Google asks you to sign in and choose what Skydocked can access.
             </p>
           </details>
           <details>
             <summary>What does it cost?</summary>
             <p>
-              The demo uses prewritten replies and costs no AI credits. For live chats with a hosted
-              model, check your AI provider’s rates.
+              The demo uses prewritten replies and costs no AI credits. Local Ollama models have no
+              per-message charge. Hosted providers bill for usage or count messages toward your plan.
+              Routines and each bot in a group chat can add to usage.{" "}
+              <Link href="/docs/models/costs">Check what uses your plan</Link>.
             </p>
           </details>
           <details>
             <summary>Where do my chats go?</summary>
             <p>
-              On Linux, Skydocked saves chats on the computer running its background service. If you use
-              a hosted AI model, its provider may receive your chat history, including results from Google.{" "}
+              On Windows, Skydocked saves chats on your computer. On Linux, it saves them on the computer
+              running its background service. Hosted models can receive messages, attachments and results
+              from connected apps. <Link href="/docs/your-data/who-receives-your-data">See who receives your data</Link>.{" "}
               <Link href="/privacy">Read the privacy policy</Link>.
             </p>
           </details>
           <details>
             <summary>Which platforms are supported?</summary>
             <p>
-              The desktop app runs on Windows and Linux. You can also try sample conversations in a browser.
+              The Windows installer requires Windows 11 on a 64-bit x86 computer. Linux packages depend
+              on your distribution and release availability. <Link href="/download">Check downloads</Link> or{" "}
+              <Link href="/features#compatibility">compare platform limits</Link>.
+            </p>
+          </details>
+          <details>
+            <summary>Can I chat offline?</summary>
+            <p>
+              Yes, once you’ve installed <Link href="/docs/models/use-ollama">Ollama and a local model</Link>.
+              Keep Ollama running and select that model in your chat. Web searches, connected apps and
+              hosted models still need internet access.
+            </p>
+          </details>
+          <details>
+            <summary>How much memory do I need for a local model?</summary>
+            <p>
+              Memory requirements depend on the model you choose. Check its requirements before you
+              download it. If it won’t fit on your computer, try a smaller model or{" "}
+              <Link href="/docs/models/choose-a-model">choose a hosted provider</Link>.
             </p>
           </details>
           <p className="faq-contact">

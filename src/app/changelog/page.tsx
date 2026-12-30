@@ -2,7 +2,8 @@ import { getReleases } from "@/lib/releases";
 import { Sky } from "@/components/sky";
 import Link from "next/link";
 export const metadata = {
-  title: "Changelog",
+  alternates: { canonical: "/changelog" },
+  title: "Desktop app release notes",
   description: "Read about changes and fixes in published versions of Skydocked.",
 };
 export default async function Changelog() {

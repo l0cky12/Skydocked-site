@@ -1,3 +1,4 @@
+import { BreadcrumbData } from "@/components/structured-data";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { catalog, cardInfo } from "@/lib/catalog";
@@ -17,7 +18,11 @@ async function readBot({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const bot = await readBot(props);
-  return { title: bot.name, description: bot.about };
+  return {
+    title: bot.name,
+    description: bot.about,
+    alternates: { canonical: "/bots/" + bot.id },
+  };
 }
 export default async function Details(props: Props) {
   const bot = await readBot(props);
@@ -26,6 +31,7 @@ export default async function Details(props: Props) {
   const other = bot.additionalListing;
   return (
     <div className="wrap">
+      <BreadcrumbData items={[["Bots", "/bots"], [bot.name, "/bots/" + bot.id]]} />
       <Link href="/bots" className="breadcrumb">
         ← All bots
       </Link>

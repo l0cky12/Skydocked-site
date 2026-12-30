@@ -13,7 +13,6 @@ export function usePlatform() {
   return useSyncExternalStore(subscribe, desktop, () => "");
 }
 export function DownloadLink() {
-  const os = usePlatform();
   return (
     <Link href="/download" className="cta">
       <svg
@@ -27,7 +26,7 @@ export function DownloadLink() {
       >
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
       </svg>
-      Download{os && " for " + os}
+      View downloads
     </Link>
   );
 }

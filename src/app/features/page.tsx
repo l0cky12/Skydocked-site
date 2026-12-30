@@ -4,7 +4,8 @@ import { GroupChat, Routine } from "./examples";
 import styles from "./features.module.css";
 
 export const metadata = {
-  title: "Features",
+  alternates: { canonical: "/features" },
+  title: "AI bot features, local models and routines",
   description:
     "Explore personal bots, voice calls, local and hosted models, group chats, routines and connected apps in Skydocked.",
 };
@@ -48,7 +49,9 @@ export default function Features() {
             <h2>Personal bots</h2>
             <p>
               Give each bot a name and its own instructions. Quill can turn meeting notes into a checklist
-              while Tally keeps track of the budget.
+              while Tally keeps track of the budget.{" "}
+              <Link href="/docs/bots/create-a-bot">Create a bot</Link> or{" "}
+              <Link href="/bots">browse templates</Link>.
             </p>
           </section>
         </div>
@@ -63,15 +66,17 @@ export default function Features() {
           <Voice />
           <h2>Voice calls</h2>
           <p>
-            Start speaking to interrupt a bot mid-sentence. On Linux, you can call a bot offline with Ollama
-            and local speech models. Tools are unavailable during offline calls.
+            On Linux, calls can run offline with Ollama and local speech models. Tools are unavailable
+            during offline calls. Windows 0.2.0 doesn’t support voice calls.{" "}
+            <Link href="#compatibility">Compare platforms</Link>.
           </p>
         </section>
         <section>
           <Icons names={["Ollama", "Claude", "OpenAI", "Gemini"]} />
           <h2>Local and hosted models</h2>
           <p>
-            Run a model on your computer with Ollama or connect a provider. Hosted models can receive chat
+            Run a model on your computer with <Link href="/docs/models/use-ollama">Ollama</Link> or{" "}
+            <Link href="/docs/models/choose-a-model">connect a provider</Link>. Hosted models can receive chat
             history and tool results.{" "}
             <Link prefetch={false} href="/privacy">
               Privacy policy
@@ -82,13 +87,13 @@ export default function Features() {
       <div className={styles.pair}>
         <section>
           <h2>Group chats</h2>
-          <p>Type @ and a bot’s name to choose who answers. Try either question in the sample chat.</p>
+          <p><Link href="/docs/group-chats/create-a-room">Create a room</Link> and type @ to choose who answers. Try either question in the sample chat.</p>
           <GroupChat />
         </section>
         <section>
           <h2>Routines</h2>
           <p>
-            Schedule a morning inbox summary. Preview the next five runs before you save the routine. You can
+            <Link href="/docs/routines/create-a-routine">Schedule a routine</Link> for a morning inbox summary. Preview the next five runs before you save the routine. You can
             pause it or check past results.
           </p>
           <Routine />
@@ -98,11 +103,38 @@ export default function Features() {
         <div>
           <h2>Connected apps</h2>
           <p>
-            Find an open afternoon in Google Calendar and draft an invite in Gmail. A message in a Slack
-            channel can start a routine.
+            <Link href="/docs/apps/connect-google">Connect Google</Link> to find an open afternoon in Calendar
+            and draft an invite in Gmail. <Link href="/docs/apps/connect-slack">Connect Slack</Link> to
+            start a routine when a message arrives.
           </p>
         </div>
         <Icons names={["Gmail", "Calendar", "Docs", "Sheets", "Slack"]} />
+      </section>
+      <section id="compatibility" className={styles.compatibility}>
+        <h2>Desktop compatibility</h2>
+        <table>
+          <thead>
+            <tr><th scope="col">Platform</th><th scope="col">Requirements and limits</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Windows 11</th>
+              <td>
+                Version 0.2.0 requires a 64-bit x86 computer. It doesn’t include dictation, voice calls,
+                Google Meet notes or in-app updates. <Link href="/docs/installing/windows-limits">Windows limits</Link>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Linux</th>
+              <td>
+                Linux builds require 64-bit x86. Check the package for your distribution before installing.
+                A package marked Unavailable has no installer on the download page.{" "}
+                <Link href="/docs/installing/linux">Linux support</Link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p><Link href="/download">Check available downloads</Link></p>
       </section>
       <div className={styles.links}>
         <Link prefetch={false} href="/docs" className="add">
