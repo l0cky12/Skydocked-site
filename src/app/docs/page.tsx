@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { DocsBot } from "@/components/docs-bot";
+import { DocsJump } from "@/components/docs-jump";
 import { DocsSearch } from "@/components/docs-search";
-import { Sky } from "@/components/sky";
+import { CrewSky } from "@/components/docs-sky";
 import { searchEntries } from "@/content/docs";
 import { articles, commonQuestions, docsVersion, topics } from "@/lib/docs";
 import { site } from "@/lib/site";
@@ -11,16 +13,29 @@ export const metadata = {
   alternates: { canonical: "/docs" },
 };
 
-const SHOWN = 3;
+const questions = { id: "common-questions", title: "Common questions", bot: "fern" };
+const sections = [questions, ...topics.map(({ slug, title, bot }) => ({ id: slug, title, bot }))];
+
+function Heading({ id, title, bot }: (typeof sections)[number]) {
+  return (
+    <h2 id={id} tabIndex={-1}>
+      <DocsBot name={bot} />
+      {title}
+    </h2>
+  );
+}
 
 export default function Docs() {
   return (
     <>
-      <Sky title="Docs" />
-      <div className="wrap docs">
-        <DocsSearch entries={searchEntries}>
-          <section className="docs-common" aria-labelledby="common">
-            <h2 id="common">Common questions</h2>
+      <CrewSky title="Ask the crew.">
+        <DocsSearch entries={searchEntries} placeholder="What are you stuck on?" />
+      </CrewSky>
+      <div className="docs-sheet">
+        <DocsJump sections={sections} />
+        <div className="docs-sections">
+          <section aria-labelledby={questions.id}>
+            <Heading {...questions} />
             <ul className="docs-list">
               {commonQuestions.map((path) => (
                 <li key={path}>
@@ -29,46 +44,34 @@ export default function Docs() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link prefetch={false} href="/docs/troubleshooting/get-help">
+                  <strong>Contact support</strong>
+                </Link>
+              </li>
             </ul>
           </section>
-          <section aria-labelledby="topics">
-            <h2 id="topics">All topics</h2>
-            <ul className="topics">
-              {topics.map(({ slug, title, description, articles }) => (
-                <li key={slug}>
-                  <h3>
-                    <Link prefetch={false} href={"/docs/" + slug}>
-                      {title}
+          {topics.map(({ slug, title, bot, articles }) => (
+            <section key={slug} aria-labelledby={slug}>
+              <Heading id={slug} title={title} bot={bot} />
+              <ul className="docs-list">
+                {articles.map((article) => (
+                  <li key={article.slug}>
+                    <Link prefetch={false} href={`/docs/${slug}/${article.slug}`}>
+                      <strong>{article.title}</strong>
+                      <span>{article.summary}</span>
                     </Link>
-                  </h3>
-                  <p>{description}</p>
-                  <ul>
-                    {articles.slice(0, SHOWN).map((article) => (
-                      <li key={article.slug}>
-                        <Link prefetch={false} href={`/docs/${slug}/${article.slug}`}>
-                          {article.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    prefetch={false}
-                    className="topic-all"
-                    href={"/docs/" + slug}
-                    aria-label={`See all ${articles.length} articles in ${title}`}
-                  >
-                    See all {articles.length} →
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </DocsSearch>
-        <p className="docs-end">
-          Can’t find it? <a href={`mailto:${site.support}`}>Contact support</a> or read the{" "}
-          <Link href="/changelog">Changelog</Link>. These articles describe Skydocked {docsVersion} for Windows.
-        </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
+      <p className="docs-end">
+        Can’t find it? <a href={`mailto:${site.support}`}>Contact support</a> or read the{" "}
+        <Link href="/changelog">Changelog</Link>. These articles describe Skydocked {docsVersion} for Windows.
+      </p>
     </>
   );
 }

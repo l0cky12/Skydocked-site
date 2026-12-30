@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { SearchEntry } from "@/components/docs-search";
 import { articles, type ArticleSlug, type TopicSlug } from "@/lib/docs";
+import type { SearchEntry } from "@/lib/docs-search";
 import { apps } from "./apps";
 import { bots } from "./bots";
 import { gettingStarted } from "./getting-started";
@@ -45,5 +45,7 @@ export const searchEntries: SearchEntry[] = articles.map(({ path, title, topic, 
   topic: topic.title,
   summary,
   keywords,
-  text: textOf(articleBody(topic.slug, slug)).replace(/\s+/g, " "),
+  text: textOf(articleBody(topic.slug, slug))
+    .replace(/\s+/g, " ")
+    .replace(/ ([.,;:)?])/g, "$1"),
 }));

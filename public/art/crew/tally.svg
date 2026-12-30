@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 2 196 196">
+ <defs><radialGradient id="body" cx=".36" cy=".23" r=".83"><stop stop-color="#b0e7ff"/><stop offset=".56" stop-color="#539cff"/><stop offset=".9" stop-color="#2151cc"/><stop offset="1" stop-color="#539cff"/></radialGradient>
+ <radialGradient id="s"><stop stop-color="#2151cc" stop-opacity=".47"/><stop offset="1" stop-color="#2151cc" stop-opacity="0"/></radialGradient>
+ <g id="eye"><rect x="-8" y="-14" width="16" height="29" rx="8" fill="#18151b"/><ellipse cx="2" cy="-7" rx="2.7" ry="3.5" fill="#fff"/></g>
+ <path id="spark" d="M0 -11Q1 -1 9 0Q1 1 0 11Q-1 1 -9 0Q-1 -1 0 -11" fill="white"/></defs>
+ 
+ 
+ <g transform="rotate(-5 160 116)"><path d="M117 54Q159 -15 203 54L235 116Q268 182 201 182H117Q52 182 85 116Z" fill="url(#body)"/>
+ <use href="#eye" x="141" y="108"/><use href="#eye" x="179" y="108"/>
+ <g fill="white" opacity=".27"><ellipse cx="123" cy="125" rx="10" ry="4"/><ellipse cx="197" cy="125" rx="10" ry="4"/></g><g stroke="#16192d" stroke-width="6" fill="none"><rect x="107" y="85" width="49" height="44" rx="12"/><rect x="164" y="85" width="49" height="44" rx="12"/><path d="M156 101h8"/></g><path d="M133 142l27 11 27-11v22l-27-10-27 10Z" fill="#222542"/></g>
+ </svg>
