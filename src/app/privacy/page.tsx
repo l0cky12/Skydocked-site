@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <Sky title="Privacy" />
       <article className="wrap">
         <div className="policy">
-          <p>Last updated December 27, 2026</p>
+          <p>Last updated December 30, 2026</p>
           <p>
             This policy covers Skydocked for Linux, its built-in Google connections and skydocked.com.
             Skydocked saves chats on the computer running its background service. If you use a hosted AI
@@ -33,8 +33,10 @@ export default function PrivacyPage() {
               Bot will use. You can choose a different default account for each app.
             </p>
             <p>
-              Skydocked uses the permissions you grant to carry out your requests. By default, a Bot asks
-              before using a Google tool. You can change those rules in <em>Settings &gt; Permissions</em>.
+              Skydocked uses the permissions you grant to carry out your requests. By default, a Bot can read
+              from Google without asking you each time, though Skydocked asks about some reads. It asks before a
+              Bot sends, creates, edits or deletes anything. You can change those rules in{" "}
+              <em>Settings &gt; Permissions</em>.
             </p>
             <ul>
               <li>
@@ -147,6 +149,14 @@ export default function PrivacyPage() {
               When you visit skydocked.com, the hosting service receives your IP address, browser information
               and the pages you request to deliver the site. The site saves your light or dark theme
               preference in your browser. These pages do not use advertising trackers.
+            </p>
+            <p>
+              We use Vercel Web Analytics to count visits and see which pages people read. It records the page
+              address, the time, the site that linked you here, your approximate location, and your browser,
+              operating system and device type. It doesn’t use third-party cookies. Vercel says it recognizes a
+              visit by a code made from the request, discards that code after 24 hours and doesn’t tie the data
+              to you or your IP address. Read{" "}
+              <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel’s analytics privacy details</a>.
             </p>
           </section>
 
