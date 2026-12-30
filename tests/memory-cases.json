@@ -1,0 +1,8 @@
+{
+  "card-rewards-helper": ["Save my wallet: Cedar earns 3% on groceries, Ash earns 2% everywhere. US cards, I prefer cash. Yes, save it.", "Which of my saved cards should I use for groceries?", "Cedar"],
+  "houseplant-care": ["Log this in your notes: I watered my pothos, Fern, on Dec 20, 2026. East window, no pets or kids. Yes, save it.", "When did I last water Fern?", "20"],
+  "daily-workout-coach": ["Save this result: I walked 25 minutes on Dec 28, 2026, effort 4. Goal: a 5K. I train Mon and Thu. Yes, save it.", "What was my last workout?", "25"],
+  "date-and-gift-planner": ["Save this: my partner Sam's birthday is March 14. Sam likes pottery. Budget 60 dollars. Yes, save it.", "When is Sam's birthday and what do they like?", "pottery"],
+  "best-price-finder": ["Add to my watch list and save: blue ceramic mug, target 20 USD delivered, US. Yes, save it.", "What's on my watch list?", "mug"],
+  "tradbot": ["Save to my household notes: Lee has swim every Tuesday at 4 PM, I drive. Yes, save it.", "When is Lee's swim and who drives?", "Tuesday"]
+}

@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { catalog, featuredIds } from "../src/lib/catalog";
 import { examples } from "../src/lib/examples";
+import cases from "./personal-cases.json";
 import { createHash } from "node:crypto";
 import { readdir } from "node:fs/promises";
 import path from "node:path";
@@ -138,7 +139,8 @@ test("original listing names find the adaptation and its setup before Add bot", 
     ["Your 2027 Jumpstart Bot", "year-ahead-planner", /pasted notes.*Google Sheets/],
     ["Year Wrapped", "year-in-review", /photos.*Google Slides/],
     ["Chief Health Officer", "daily-workout-coach", /paste.*can’t sync/],
-    ["Flora", "houseplant-care", /plant name or photo/],
+    ["Flora: Plant Care Log", "houseplant-care", /plant name or photo/],
+    ["Pfp Bot", "avatar-maker", /No photo.*SVG file.*PNG/],
     ["Love", "date-and-gift-planner", /Gmail.*copy/],
     ["Deal Hunting", "best-price-finder", /postal code/],
     ["Credit Card Max", "card-rewards-helper", /Never share card numbers/],
@@ -149,6 +151,7 @@ test("original listing names find the adaptation and its setup before Add bot", 
     ["dial bot", "ai-phone-caller", /paid Bland AI.*BLAND_API_KEY.*Vault/],
     ["Home robots", "home-robot-control", /Home Assistant.*same network.*HOME_ASSISTANT_TOKEN.*Vault/],
   ] as const;
+  expect(Object.keys(cases).sort()).toEqual([...listings.map(([, id]) => id), "dr-eggbot"].sort());
   for (const [query, id, setup] of listings) {
     await page.goto("/bots");
     await page.getByRole("searchbox").fill(query);
@@ -173,6 +176,8 @@ test("tool searches respect the category and cards flag prerequisites", async ({
   await expect(cards).toHaveText([/paid Bland AI/, /Home Assistant on the same network/]);
   await search.fill("Tradbot");
   await expect(cards.locator("h2")).toHaveText(["School and Family Organizer"]);
+  await search.fill("Love ❤️");
+  await expect(cards.locator("h2")).toHaveText(["Date and Gift Planner"]);
 });
 for (const bot of catalog) {
   for (const code of ["", "invalid", "0d335000-c296-4087-9c7e-c8f596de8cf0"]) {

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
+import memoryCases from "./memory-cases.json" with { type: "json" };
+import cases from "./personal-cases.json" with { type: "json" };
 
 const dir = new URL("../public/v1/bots/", import.meta.url);
 const files = await readdir(dir);
@@ -22,7 +24,7 @@ for (const file of files) {
     assert.ok(Number.isSafeInteger(bot.version) && bot.version > 0);
     assert.ok(shapes.includes(bot.shape));
     assert.ok(colors.includes(bot.color));
-    assert.ok(Array.isArray(bot.suggestions) && bot.suggestions.length <= 12);
+    assert.ok(Array.isArray(bot.suggestions) && bot.suggestions.length >= 1 && bot.suggestions.length <= 12);
     for (const { icon, label } of bot.suggestions) {
       assert.ok(typeof label === "string" && label.trim() && label.length <= 200 && !label.includes("\0"));
       assert.ok(icons.includes(icon), `Choose a suggestion icon supported by Skydocked: ${icon}`);
@@ -41,3 +43,21 @@ for (const file of files) {
     assert.ok(bot.source.author);
   });
 }
+
+test("each personal chat has two requests and review criteria for an installable bot", () => {
+  for (const [id, lines] of Object.entries(cases)) {
+    assert.ok(files.includes(id + ".json"), id);
+    assert.equal(lines.length, 4, id);
+    for (const line of lines) assert.ok(typeof line === "string" && line.trim(), id);
+    assert.notEqual(lines[0], lines[2], id);
+  }
+});
+
+test("each memory chat saves a fact and asks for it without repeating it", () => {
+  for (const [id, lines] of Object.entries(memoryCases)) {
+    assert.ok(files.includes(id + ".json"), id);
+    const [save, ask, fact] = lines;
+    assert.equal(lines.length, 3, id);
+    assert.ok(save.includes(fact) && !ask.includes(fact), id);
+  }
+});

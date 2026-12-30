@@ -1,5 +1,6 @@
 import aiPhoneCaller from "../../public/v1/bots/ai-phone-caller.json";
 import aiSetupImporter from "../../public/v1/bots/ai-setup-importer.json";
+import avatarMaker from "../../public/v1/bots/avatar-maker.json";
 import bestPriceFinder from "../../public/v1/bots/best-price-finder.json";
 import cardRewardsHelper from "../../public/v1/bots/card-rewards-helper.json";
 import codeDemoBuilder from "../../public/v1/bots/code-demo-builder.json";
@@ -118,7 +119,7 @@ const entries = [
   },
   {
     record: houseplantCare,
-    listing: "Flora",
+    listing: "Flora: Plant Care Log",
     aliases: ["watering"],
     setup: "Start with a plant name or photo, where it sits and when you last watered it. No app connection needed.",
     category: "Home",
@@ -128,6 +129,7 @@ const entries = [
   {
     record: dateAndGiftPlanner,
     listing: "Love",
+    aliases: ["Love ❤️"],
     setup: "Share the occasion and your budget. Google Calendar is optional for dates. Connect Gmail for drafts or copy the message from chat.",
     category: "Home",
     summary: "Plan dates, remember occasions and choose gifts.",
@@ -178,9 +180,18 @@ const entries = [
     tint: "#a98bff",
   },
   {
+    record: avatarMaker,
+    listing: "Pfp Bot",
+    aliases: ["profile picture", "profile photo", "vector art"],
+    setup: "Describe an icon in words. No photo or social account needed. Choose Preview in chat to download the SVG file. Some sites require a separate PNG conversion.",
+    category: "Build",
+    summary: "Draw an original profile icon as an SVG and refine it in chat.",
+    tint: "#ff7ab8",
+  },
+  {
     record: aiSetupImporter,
     listing: "Import Bot",
-    setup: "Paste instructions or attach an export with secrets removed. No account connection needed. Choose Review bot to create each bot.",
+    setup: "Paste instructions or attach an export with secrets removed. No account connection needed. Choose Review bot for a draft, or ask to create an approved bot.",
     category: "Build",
     summary: "Bring your setup from ChatGPT, Claude or Codex into Skydocked.",
     tint: "#3fd0c0",

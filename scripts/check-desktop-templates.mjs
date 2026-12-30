@@ -69,9 +69,16 @@ test("Skydocked installs the website's templates", async (t) => {
       assert.equal(installed().length, 0);
 
       await follow(link);
-      assert.equal(overlays.get().dialogs.at(-1)?.title, `Add ${name}?`);
+      const dialog = overlays.get().dialogs.at(-1);
+      assert.equal(dialog?.title, `Add ${name}?`);
+      assert.equal(dialog.body.props.confirm, "Add bot");
       assert.equal(installed().length, 0);
+      dialog.body.props.onSubmit(new FormData());
       overlays.set({ dialogs: [] });
+      assert.partialDeepStrictEqual(currentBot(), expected);
+      assert.equal(installed().length, 1);
+      await core.deleteBot(currentBot().id);
+      assert.equal(installed().length, 0);
 
       openTemplates();
       assert.equal(catalog.origin + catalog.pathname, "https://www.skydocked.com/bots");
