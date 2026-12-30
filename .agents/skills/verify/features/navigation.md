@@ -6,6 +6,7 @@ Visitors can change themes and navigate with a narrow screen.
 
 - `theme` remembers light mode after reload.
 - `mobile` opens Docs and returns from Privacy.
+- `docs` opens topics and articles from the index and finds them through search.
 
 ## How to get to it (user POV)
 
@@ -17,7 +18,8 @@ Preconditions: Fresh dark-mode context with reduced motion.
 
 - **Appearance.** Run `journey='navigation, mobile menu'`. Check that `.eyes` has no animation and clicking `.mode` then reloading leaves the html class empty.
 - **Menu.** In that run press Enter on `#menu`, choose Docs in nav and expect its heading. Follow `footer a[href="/privacy"]`, verify the support address in `#contact`, then go Back to `/docs`.
+- **Docs.** Run `journey='docs'`. Check the path from index to topic to article, search results, every internal link and the layout at three widths.
 
 ## Gotchas
 
-Docs currently has no visible article or paragraph. A heading is expected. Use `journey='direct navigation'` for overflow checks in both themes across six widths.
+The docs sidebar is hidden on narrow screens, where the links above the heading lead back. Use `journey='direct navigation'` for overflow checks in both themes across six widths.

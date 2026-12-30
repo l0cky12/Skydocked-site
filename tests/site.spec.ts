@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { catalog, featuredIds } from "../src/lib/catalog";
+import { articles, commonQuestions, topics } from "../src/lib/docs";
 import { examples } from "../src/lib/examples";
 import cases from "./personal-cases.json";
 import { createHash } from "node:crypto";
@@ -67,7 +68,7 @@ test("navigation, mobile menu, theme persistence and reduced motion", async ({ p
   await page.locator("#menu").press("Enter");
   await page.locator("nav").getByText("Docs").click();
   await expect(page.getByRole("heading", { name: "Docs" })).toBeVisible();
-  await expect(page.locator("main article:visible,main p:visible")).toHaveCount(0);
+  await expect(page.locator(".topics > li")).toHaveCount(topics.length);
   await page.locator('footer a[href="/privacy"]').click();
   await expect(page.locator("#contact")).toContainText("vernondustin047@gmail.com");
   await page.goBack();
@@ -284,6 +285,89 @@ test("the homepage links to documentation and keeps the video and sample chat", 
   await expect(page.locator(".replies button")).toHaveCount(2);
   await page.getByRole("link", { name: /Documentation/ }).click();
   await expect(page).toHaveURL(/\/docs$/);
+});
+
+for (const topic of topics) {
+  test(`docs in ${topic.slug} fit every width and only link to pages that exist`, async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const targets = new Set<string>();
+    const paths = [topic.slug, ...topic.articles.map(({ slug }) => `${topic.slug}/${slug}`)];
+    for (const path of paths) {
+      await page.goto("/docs/" + path);
+      await expect(page.locator("h1")).toHaveCount(1);
+      // Only the articles about connecting an app and about its events may name the service.
+      const namesService = topic.slug === "apps" || path === "routines/start-from-an-event";
+      await expect(page.locator("main")).not.toContainText(
+        namesService ? /grokbot|pricing|agentd|orbit/i : /github|grokbot|pricing|agentd|orbit/i,
+      );
+      await expect(page.locator('[href*="github"]')).toHaveCount(0);
+      for (const width of [320, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}px`).toBeLessThanOrEqual(width);
+      }
+      for (const link of await page.locator("main a").all()) {
+        const url = new URL((await link.getAttribute("href"))!, page.url());
+        if (url.origin === new URL(page.url()).origin) targets.add(url.pathname + url.hash);
+      }
+    }
+    for (const target of targets) {
+      const [path, id] = target.split("#");
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), target).toBe(200);
+      if (id) expect(await response.text(), target).toContain(`id="${id}"`);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+test("docs lead from the index to a topic, an article and the next article", async ({ page }) => {
+  const [topic] = topics;
+  await page.goto("/docs");
+  await expect(page.locator(".docs-common a")).toHaveCount(commonQuestions.length);
+  await page.getByRole("link", { name: topic.title, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/docs/${topic.slug}$`));
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(topic.title);
+  await page.locator(".docs-list:visible a").first().click();
+  await expect(heading).toHaveText(topic.articles[0].title);
+  // The router keeps earlier pages in the document, hidden.
+  await page.locator(".guide-next:visible").click();
+  await expect(heading).toHaveText(topic.articles[1].title);
+  await expect(page.locator(".guide > nav [aria-current]:visible")).toHaveText(topic.articles[1].title);
+  await expect(page.locator("#navigation [aria-current]")).toHaveText("Docs");
+  await page.locator(".breadcrumb:visible").getByRole("link", { name: "Docs" }).click();
+  await expect(page).toHaveURL(/\/docs$/);
+});
+test("docs search ranks titles first, finds article text and opens with Enter", async ({ page }) => {
+  await page.goto("/docs");
+  const search = page.getByRole("searchbox");
+  const results = page.locator(".docs-results a");
+  await search.fill("slack");
+  await expect(results.first()).toContainText("Connect Slack");
+  await expect(page.locator(".topics")).toHaveCount(0);
+  await search.fill("git bash");
+  await expect(results.first()).toHaveAttribute("href", "/docs/troubleshooting/command-doesnt-work");
+  await search.fill("doesn't answer");
+  await expect(results.first()).toContainText("My bot doesn’t answer");
+  await search.fill("xoxb");
+  await expect(results).toHaveCount(1);
+  await expect(page.locator(".docs-count")).toHaveText("1 article");
+  await search.fill("zzzz");
+  await expect(page.locator(".docs-results")).toContainText("Nothing matches that");
+  await search.press("Escape");
+  await expect(page.locator(".topics > li")).toHaveCount(topics.length);
+  await search.fill("ollama");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/docs\/models\/use-ollama$/);
+});
+test("the sitemap lists every docs page and unknown ones are not found", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of [...topics.map(({ slug }) => slug), ...articles.map(({ path }) => path)])
+    expect(sitemap).toContain(`/docs/${path}<`);
+  for (const path of ["nothing", "models/nothing"]) {
+    await page.goto("/docs/" + path);
+    await expect(page.getByText(/not found|doesn’t exist|can’t find/i).first()).toBeVisible();
+  }
 });
 
 for (const width of [375, 1280]) {
