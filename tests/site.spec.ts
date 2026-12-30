@@ -553,3 +553,28 @@ test("platform guidance links to downloads and model setup", async ({ page }) =>
   await page.getByRole("link", { name: "Ollama", exact: true }).click();
   await expect(page).toHaveURL(/\/docs\/models\/use-ollama$/);
 });
+
+test("docs share the FAQ theme on the index, topics and articles", async ({ page }) => {
+  for (const width of [375, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/faq");
+    for (const mode of ["dark", "light"]) {
+      await expect(page.locator("html")).toHaveClass(mode === "dark" ? "dark" : "");
+      const palette = await page.locator("html").evaluate((root) => {
+        const style = getComputedStyle(root);
+        return { paper: style.backgroundColor, ink: style.color };
+      });
+      for (const route of ["/docs", "/docs/models", "/docs/models/choose-a-model"]) {
+        await page.goto(route);
+        await expect(page.locator("html")).toHaveCSS("background-color", palette.paper);
+        await expect(page.locator(".docs-sheet")).toHaveCSS("color", palette.ink);
+        await expect(page.getByRole("searchbox")).toHaveCSS("color", palette.ink);
+        if (process.env.SHOTS) {
+          await page.screenshot({ path: path.join(process.env.SHOTS, route.slice(1).replaceAll("/", "-") + `-${width}-${mode}.png`) });
+        }
+      }
+      await page.locator(".mode").click();
+      await page.goto("/faq");
+    }
+  }
+});

@@ -1613,183 +1613,17 @@ summary {
   font-size: 14px;
 }
 
-/* Docs. The header says which page is open, because Next.js keeps hidden pages in the document. */
-:root:has(header[data-docs]) {
-  --paper: #150f2b;
-  --ink: #fdf8ff;
-  --grey: #c4b9dd;
-  --line: #3b3160;
-  --soft: #231a42;
-  overflow-x: clip;
-}
-:root:not(.dark):has(header[data-docs]) {
-  --paper: #f6f0fd;
-  --ink: #22153f;
-  --grey: #5f5380;
-  --line: #d9cdec;
-  --soft: #ebe1f8;
-}
-header[data-docs] {
-  position: relative;
-  z-index: 9;
-  background: none;
-}
+/* Documentation */
 .docs-sky,
 .docs-sheet {
-  /* The page stops at 1536px. The sky and the sheet continue to the edges of the window. */
-  --pad: max(16px, 5.15cqw);
-  --out: max(0px, 50vw - 768px);
-  margin-inline: calc(-1 * var(--out));
-  padding-inline: calc(var(--pad) + var(--out));
+  --pad: max(16px, 6cqw);
+  padding-inline: var(--pad);
 }
 .docs-sky {
-  position: relative;
-  margin-top: calc(-1 * clamp(64px, 7cqw, 96px));
-  padding-block: calc(clamp(64px, 7cqw, 96px) + 16px) 100px;
-  background: linear-gradient(#141127, #3b2478 27%, #a0408f 62%, #e0687a 90%);
+  padding-top: clamp(20px, 3cqw, 48px);
 }
-:root:not(.dark) .docs-sky {
-  background: linear-gradient(#dfe4ff, #e3cbff 40%, #ffc4dc 100%);
-}
-/* The crew’s size follows the page until the window is too short to show the search box as well. */
-.docs-sky.crew {
-  --u: min(1cqw, max(0.58cqw, (100dvh - 108px) / 56.6));
-  --radius: calc(112 * var(--u));
-  --horizon: calc(47 * var(--u));
-  z-index: 8;
-  height: calc(56.6 * var(--u) + 150px);
-  margin-top: min(-7cqw, -64px);
-  padding-block: max(8.8 * var(--u), 106px) 0;
-  text-align: center;
-  background: linear-gradient(
-    #141127,
-    #3b2478 calc(17 * var(--u)),
-    #a0408f calc(32 * var(--u)),
-    #ff8a5c calc(46 * var(--u)),
-    #ffc37a calc(58 * var(--u))
-  );
-}
-:root:not(.dark) .docs-sky.crew {
-  background: linear-gradient(
-    #dfe4ff,
-    #e3cbff calc(18 * var(--u)),
-    #ffc4dc calc(33 * var(--u)),
-    #ffcfa6 calc(47 * var(--u))
-  );
-}
-.crew:before,
-.crew:after,
-.crew-planet:before,
-.crew-planet:after {
-  content: "";
-  position: absolute;
-}
-.crew:before {
-  inset: 0;
-  background: url(/art/orbit.webp) center calc(13 * var(--u)) / 100% auto no-repeat;
-  mask: linear-gradient(
-    transparent calc(13 * var(--u)),
-    #000 calc(21 * var(--u)),
-    #000 calc(33 * var(--u)),
-    transparent calc(45 * var(--u))
-  );
-  mix-blend-mode: screen;
-}
-:root:not(.dark) .crew:before {
-  filter: invert(1);
-  mix-blend-mode: multiply;
-}
-.crew:after {
-  z-index: 1;
-  inset: auto 0 0;
-  height: calc(9 * var(--u));
-  background: linear-gradient(transparent, var(--paper));
-}
-.crew h1 {
-  position: relative;
-  z-index: 2;
-  color: #fff;
-  font-size: calc(14.4 * var(--u));
-  font-weight: 760;
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-}
-:root:not(.dark) .crew h1 {
-  color: #2a1c57;
-}
-.crew-planet,
-.crew-line {
-  position: absolute;
-  inset: 0;
-  overflow: clip;
-}
-.crew-line {
-  z-index: 2;
-  pointer-events: none;
-}
-.crew-planet:before {
-  --size: calc(var(--radius) * 2.44);
-  left: 50%;
-  top: calc(var(--horizon) - var(--radius) * 0.22);
-  width: var(--size);
-  height: var(--size);
-  margin-left: calc(var(--size) / -2);
-  background: radial-gradient(
-    closest-side,
-    #fff 82.1%,
-    #fff0cf 82.5%,
-    #ffdb9ccc 83.6%,
-    #ffce8a55 87%,
-    transparent 93%
-  );
-}
-.crew-planet:after {
-  left: 50%;
-  top: var(--horizon);
-  width: calc(2 * var(--radius));
-  height: calc(2 * var(--radius));
-  margin-left: calc(-1 * var(--radius));
-  border-radius: 50%;
-  background:
-    url(/art/planet.webp) center top / 100% auto no-repeat,
-    radial-gradient(ellipse 30% 5% at 50% 0, #ff9a62, transparent),
-    linear-gradient(#8a3f86, #40256b 5%, var(--paper) 10.4%);
-  background-blend-mode: overlay, normal, normal;
-  box-shadow: inset 0 calc(0.35 * var(--u)) calc(0.5 * var(--u)) #ffd9c4;
-}
-:root:not(.dark) .crew-planet:after {
-  background:
-    radial-gradient(ellipse 30% 5% at 50% 0, #ffb68a, transparent),
-    linear-gradient(#f3bfd6, #e9dcfa 5%, var(--paper) 10.4%);
-}
-.crew-line i {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: var(--horizon);
-  transform-origin: 0 var(--radius);
-  rotate: var(--angle);
-}
-.crew-line i:nth-child(even) {
-  z-index: 2;
-}
-.crew-line i:nth-child(5) {
-  z-index: 3;
-}
-.crew-line .docs-bot {
-  position: absolute;
-  bottom: calc(-0.9 * var(--u));
-  width: calc(var(--width) * var(--u));
-  rotate: var(--tilt);
-  translate: -50%;
-  filter: drop-shadow(0 calc(0.9 * var(--u)) calc(0.7 * var(--u)) #1b0b2f99);
-  animation: hop 0.7s calc(var(--i) * 45ms) cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes hop {
-  40% {
-    transform: translateY(-10px);
-  }
+.sky + .docs-sky {
+  padding-top: 0;
 }
 .docs-bot {
   display: block;
@@ -1800,7 +1634,8 @@ header[data-docs] {
 .docs-search {
   position: relative;
   z-index: 7;
-  width: min(560px, 100%);
+  width: min(640px, 100%);
+  margin-inline: auto;
   text-align: left;
 }
 .docs-search label {
@@ -1810,16 +1645,14 @@ header[data-docs] {
   height: 56px;
   padding-inline: 22px;
   border-radius: 38px;
-  background: #fafafa;
-  color: #525256;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--grey);
   cursor: text;
 }
 .docs-search label:focus-within {
-  outline: 3px solid #ffb27a;
+  outline: 3px solid var(--curl);
   outline-offset: 3px;
-}
-:root:not(.dark) .docs-search label:focus-within {
-  outline-color: #6a35c9;
 }
 .docs-search svg {
   width: 22px;
@@ -1834,33 +1667,19 @@ header[data-docs] {
   outline: 0;
   font: inherit;
   font-size: 18px;
-  color: #161617;
+  color: var(--ink);
 }
 .docs-search input::placeholder {
-  color: #525256;
+  color: var(--grey);
   opacity: 1;
 }
 .docs-search input::-webkit-search-cancel-button {
   appearance: none;
   width: 16px;
   height: 16px;
-  background: #525256;
+  background: var(--grey);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 3l10 10M3 13 13 3'/%3E%3C/svg%3E");
   cursor: pointer;
-}
-.crew .docs-search {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--horizon) + 9.6 * var(--u));
-  translate: -50%;
-  width: min(720px, 100% - 2 * var(--pad));
-}
-.crew .docs-search label {
-  height: 76px;
-  padding-inline: 30px;
-}
-.crew .docs-search input {
-  font-size: 21px;
 }
 .docs-count {
   position: absolute;
@@ -1877,12 +1696,10 @@ header[data-docs] {
   scrollbar-width: thin;
   padding: 10px;
   border-radius: 28px;
-  background: #fffaf3;
-  box-shadow: 0 24px 60px #0f062699;
-  color: #22153f;
-}
-:root:not(.dark) .docs-results {
-  box-shadow: 0 24px 60px #0f062640;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px #0003;
+  color: var(--ink);
 }
 .docs-results li a {
   display: grid;
@@ -1893,10 +1710,10 @@ header[data-docs] {
 }
 .docs-results li a:is(:hover, :focus-visible),
 .docs-results:not(:has(li a:is(:hover, :focus-visible))) li:first-child a {
-  background: #f3e7f7;
+  background: var(--soft);
 }
 .docs-results a:focus-visible {
-  outline: 2.5px solid #6a35c9;
+  outline: 2.5px solid var(--curl);
   outline-offset: -2.5px;
 }
 .docs-results strong {
@@ -1906,55 +1723,42 @@ header[data-docs] {
 .docs-results small {
   align-self: center;
   font-size: 14px;
-  color: #6d5f8c;
+  color: var(--grey);
 }
 .docs-results span {
   grid-column: 1/-1;
   font-size: 15px;
   line-height: 1.4;
-  color: #5a4d78;
+  color: var(--grey);
 }
 .docs-results mark {
   padding: 0 1px;
   border-radius: 4px;
-  background: #ffd08a;
-  color: inherit;
+  background: var(--curl);
+  color: var(--paper);
 }
 .docs-results p {
   padding: 12px 16px;
   font-size: 16px;
-  color: #5a4d78;
+  color: var(--grey);
 }
 .docs-results p a {
-  color: #6a35c9;
+  color: var(--curl);
   font-weight: 640;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* The sheet’s round corners show the sky behind them. */
-.docs-sky:not(.crew) + .docs-sheet {
-  margin-block: -56px 48px;
-}
 .docs-sheet {
-  --ink: #22153f;
-  --grey: #64547f;
-  --line: #e8d6d2;
-  --soft: #f6e4d8;
-  --sheet: #fffdf9;
-  --accent: #6a35c9;
   display: grid;
   grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
   align-items: start;
   gap: clamp(32px, 5cqw, 84px);
   position: relative;
   padding-block: clamp(36px, 4.2cqw, 64px) clamp(40px, 4.6cqw, 72px);
-  border-radius: 56px;
-  background: #fff6e9;
-  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .docs-sheet :is(a, summary):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--curl);
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -2062,7 +1866,7 @@ header[data-docs] {
   line-height: 1.42;
 }
 .docs-end {
-  padding: 56px var(--side) 72px;
+  padding: 0 var(--side) 56px;
   color: var(--grey);
   font-size: 15px;
   text-align: center;
@@ -2081,14 +1885,10 @@ header[data-docs] {
 .docs-page.policy {
   max-width: 760px;
 }
-/* The bot stands behind the top edge of the sheet. */
 .docs-page > .docs-bot {
-  --hidden: 16px;
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + clamp(36px, 4.2cqw, 64px) - var(--hidden));
-  width: 124px;
-  clip-path: inset(0 0 var(--hidden));
+  float: right;
+  width: clamp(58px, 7cqw, 96px);
+  margin: -10px 0 8px 16px;
 }
 .docs-page .breadcrumb {
   margin-bottom: 0.7em;
@@ -2112,11 +1912,8 @@ header[data-docs] {
 .docs-page .docs-list {
   margin-top: 2.2em;
 }
-.docs-page.policy > :is(p, ul, ol, table, pre) {
-  --grey: #4c3f68;
-}
 .docs-page.policy a:not(.breadcrumb a) {
-  color: var(--accent);
+  color: var(--curl);
   font-weight: 600;
 }
 .docs-page.policy > ol {
@@ -2139,8 +1936,8 @@ header[data-docs] {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #eadcf7;
-  color: #4a2296;
+  background: var(--soft);
+  color: var(--curl);
   font-size: 16px;
   font-weight: 700;
   line-height: 34px;
@@ -2207,7 +2004,6 @@ header[data-docs] {
     align-items: stretch;
     gap: 0;
     padding-top: 32px;
-    border-radius: 36px;
   }
   /* The list of articles moves below the article. The Docs page has the menu instead. */
   .docs-side {
@@ -2225,7 +2021,7 @@ header[data-docs] {
     top: 0;
     margin: 0 calc(-1 * var(--pad)) 14px;
     padding: 8px var(--pad);
-    background: #fff6e9;
+    background: var(--paper);
   }
   .docs-menu summary {
     display: flex;
@@ -2233,7 +2029,7 @@ header[data-docs] {
     gap: 12px;
     min-height: 56px;
     padding: 6px 16px 6px 20px;
-    border: 1.5px solid #cdb6c4;
+    border: 1.5px solid var(--line);
     border-radius: 28px;
     background: var(--sheet);
     font-size: 17px;
@@ -2268,8 +2064,8 @@ header[data-docs] {
     overflow: auto;
     padding: 10px calc(var(--pad) - 8px) 16px;
     border-radius: 0 0 28px 28px;
-    background: #fff6e9;
-    box-shadow: 0 24px 40px -20px #22153f55;
+    background: var(--paper);
+    box-shadow: 0 24px 40px -20px #0003;
   }
   .docs-menu li a {
     gap: 9px;
@@ -2298,53 +2094,5 @@ header[data-docs] {
   }
   .docs-page :is(th, td) {
     padding-right: 10px;
-  }
-  .docs-sky:not(.crew) {
-    padding-bottom: 76px;
-  }
-  .docs-sky:not(.crew) .docs-search form {
-    width: calc(100% - 92px);
-  }
-  .docs-page > .docs-bot {
-    --hidden: 10px;
-    bottom: calc(100% + 32px - var(--hidden));
-    width: 80px;
-  }
-}
-@container (max-width:640px) {
-  .docs-sky.crew {
-    --u: 1cqw;
-    --radius: 620px;
-    --horizon: 400px;
-    height: 566px;
-    margin-top: -90px;
-    padding-top: 128px;
-    background: linear-gradient(#141127, #3b2478 170px, #a0408f 290px, #ff8a5c 400px);
-  }
-  :root:not(.dark) .docs-sky.crew {
-    background: linear-gradient(#dfe4ff, #e3cbff 170px, #ffc4dc 290px, #ffcfa6 400px);
-  }
-  .crew:before {
-    background-size: auto 560px;
-    mask: linear-gradient(transparent 50px, #000 160px, transparent 300px);
-  }
-  .crew-line i {
-    rotate: var(--phone-angle);
-  }
-  .crew-line .docs-bot {
-    width: 112px;
-  }
-  .crew-line i:nth-child(5) .docs-bot {
-    width: 158px;
-  }
-  .crew .docs-search {
-    top: 466px;
-  }
-  .crew .docs-search label {
-    height: 62px;
-    padding-inline: 22px;
-  }
-  .crew .docs-search input {
-    font-size: 18px;
   }
 }

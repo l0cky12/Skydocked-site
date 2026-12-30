@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DocsBot } from "@/components/docs-bot";
 import { DocsJump } from "@/components/docs-jump";
 import { DocsSearch } from "@/components/docs-search";
-import { CrewSky } from "@/components/docs-sky";
+import { Sky } from "@/components/sky";
 import { searchEntries } from "@/content/docs";
 import { articles, commonQuestions, docsVersion, topics } from "@/lib/docs";
 import { site } from "@/lib/site";
@@ -28,9 +28,10 @@ function Heading({ id, title, bot }: (typeof sections)[number]) {
 export default function Docs() {
   return (
     <>
-      <CrewSky title="Ask the crew.">
+      <Sky title="Ask the crew." />
+      <div className="docs-sky">
         <DocsSearch entries={searchEntries} placeholder="What are you stuck on?" />
-      </CrewSky>
+      </div>
       <div className="docs-sheet">
         <DocsJump sections={sections} />
         <div className="docs-sections">

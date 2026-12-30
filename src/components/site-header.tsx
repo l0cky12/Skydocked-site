@@ -13,7 +13,6 @@ export function SiteHeader() {
   }
   return (
     <header
-      data-docs={path.startsWith("/docs") || undefined}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           close();
