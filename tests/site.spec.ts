@@ -15,6 +15,7 @@ const routes = [
   "/download",
   "/changelog",
   "/docs",
+  "/faq",
   "/privacy",
 ];
 for (const width of [320, 375, 768, 1024, 1440, 1920]) {
@@ -354,4 +355,24 @@ test("blocked clipboard access selects the instructions for manual copying", asy
   expect(await field.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(
     catalog.find((bot) => bot.id === "researchy")!.instructions,
   );
+});
+
+test("FAQ opens from the footer and answers expand with the keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "FAQ" }).click();
+  await expect(page).toHaveURL(/\/faq$/);
+  await expect(page.getByRole("heading", { name: "FAQ" })).toBeVisible();
+  const answers = page.locator("main details");
+  await expect(answers).toHaveCount(5);
+  await expect(page.locator("main details[open]")).toHaveCount(1);
+  await expect(answers.first().getByRole("link", { name: "browser demo" })).toBeVisible();
+  for (const answer of await answers.all()) {
+    const question = answer.locator("summary");
+    if (await answer.locator("p").isVisible()) await question.press("Enter");
+    await expect(answer.locator("p")).toBeHidden();
+    await question.press("Space");
+    await expect(answer.locator("p")).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Read the privacy policy" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
 });
