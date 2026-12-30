@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { catalog, featuredIds } from "../src/lib/catalog";
+import { articles, commonQuestions, topics } from "../src/lib/docs";
 import { examples } from "../src/lib/examples";
 import cases from "./personal-cases.json";
 import { createHash } from "node:crypto";
@@ -37,7 +38,7 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
           }),
         );
       });
-      const usesGitHub = ["/bots/website-updater", "/bots/code-demo-builder"].includes(route);
+      const usesGitHub = ["/bots/website-updater", "/bots/code-demo-builder", "/docs"].includes(route);
       await expect(page.locator("body")).not.toContainText(usesGitHub ? /grokbot|pricing/i : /github|grokbot|pricing/i);
       await expect(page.locator('[href*="github"], [content*="github"],dialog')).toHaveCount(0);
       for (const mode of ["dark", "light"]) {
@@ -66,8 +67,8 @@ test("navigation, mobile menu, theme persistence and reduced motion", async ({ p
   await expect(page.locator("html")).toHaveClass("");
   await page.locator("#menu").press("Enter");
   await page.locator("nav").getByText("Docs").click();
-  await expect(page.getByRole("heading", { name: "Docs" })).toBeVisible();
-  await expect(page.locator("main article:visible,main p:visible")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ask the crew." })).toBeVisible();
+  await expect(page.locator(".docs-sections section")).toHaveCount(topics.length + 1);
   await page.locator('footer a[href="/privacy"]').click();
   await expect(page.locator("#contact")).toContainText("vernondustin047@gmail.com");
   await page.goBack();
@@ -284,6 +285,139 @@ test("the homepage links to documentation and keeps the video and sample chat", 
   await expect(page.locator(".replies button")).toHaveCount(2);
   await page.getByRole("link", { name: /Documentation/ }).click();
   await expect(page).toHaveURL(/\/docs$/);
+});
+
+for (const topic of topics) {
+  test(`docs in ${topic.slug} fit every width and only link to pages that exist`, async ({ page, request }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const targets = new Set<string>();
+    const paths = [topic.slug, ...topic.articles.map(({ slug }) => `${topic.slug}/${slug}`)];
+    for (const path of paths) {
+      await page.goto("/docs/" + path);
+      await expect(page.locator("h1")).toHaveCount(1);
+      // Only the articles about connecting an app and about its events may name the service.
+      const namesService = topic.slug === "apps" || path === "routines/start-from-an-event";
+      await expect(page.locator("main")).not.toContainText(
+        namesService ? /grokbot|pricing|agentd|orbit/i : /github|grokbot|pricing|agentd|orbit/i,
+      );
+      await expect(page.locator('[href*="github"]')).toHaveCount(0);
+      for (const width of [320, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${path} at ${width}px`).toBeLessThanOrEqual(width);
+      }
+      for (const link of await page.locator("main a").all()) {
+        const url = new URL((await link.getAttribute("href"))!, page.url());
+        if (url.origin === new URL(page.url()).origin) targets.add(url.pathname + url.hash);
+      }
+    }
+    for (const target of targets) {
+      const [path, id] = target.split("#");
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), target).toBe(200);
+      if (id) expect(await response.text(), target).toContain(`id="${id}"`);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+test("docs lead from the index to an article, the next article, its topic and back", async ({ page }) => {
+  const [topic] = topics;
+  await page.goto("/docs");
+  const section = (name: string) => page.getByRole("region", { name });
+  await expect(section("Common questions").getByRole("link")).toHaveCount(commonQuestions.length + 1);
+  await section(topic.title).getByRole("link").first().click();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(topic.articles[0].title);
+  // The router keeps earlier pages in the document, hidden.
+  await page.locator(".docs-next:visible").click();
+  await expect(heading).toHaveText(topic.articles[1].title);
+  await expect(page.locator(".docs-side [aria-current]:visible")).toHaveText(topic.articles[1].title);
+  await expect(page.locator("#navigation [aria-current]")).toHaveText("Docs");
+  await page.locator(".breadcrumb:visible").getByRole("link", { name: topic.title }).click();
+  await expect(page).toHaveURL(new RegExp(`/docs/${topic.slug}$`));
+  await expect(heading).toHaveText(topic.title);
+  await expect(page.locator(".docs-list:visible a")).toHaveCount(topic.articles.length);
+  await page.locator(".breadcrumb:visible").getByRole("link").click();
+  await expect(page).toHaveURL(/\/docs$/);
+});
+for (const width of [375, 1280]) {
+  test(`docs jump to a topic and show the search box first at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/docs");
+    await expect(page.getByRole("searchbox")).toBeInViewport({ ratio: 1 });
+    const topic = topics.find(({ slug }) => slug === "permissions")!;
+    const menu = page.locator(".docs-menu summary");
+    const phone = width < 700;
+    if (phone) await menu.click();
+    const link = page.locator(`a[href="#${topic.slug}"]:visible`);
+    await link.click();
+    await expect(page).toHaveURL(/#permissions$/);
+    const heading = page.getByRole("heading", { name: topic.title, exact: true });
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(heading).toBeFocused();
+    if (phone) {
+      await expect(link).toHaveCount(0);
+      await expect(menu).toHaveText(`Jump to ${topic.title}`);
+      await expect(menu).toBeInViewport({ ratio: 1 });
+      await menu.click();
+      await page.keyboard.press("Escape");
+      await expect(link).toHaveCount(0);
+      await expect(menu).toBeFocused();
+    } else {
+      await expect(link).toHaveAttribute("aria-current", "true");
+      await expect(link).toBeInViewport({ ratio: 1 });
+    }
+    await page.getByRole("region", { name: topic.title }).getByRole("link").first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(topic.articles[0].title);
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ask the crew.");
+    await expect(heading).toBeInViewport({ ratio: 1 });
+  });
+}
+test("docs search ranks titles first, finds article text and opens with Enter", async ({ page }) => {
+  await page.goto("/docs");
+  const search = page.getByRole("searchbox");
+  const results = page.locator(".docs-results a");
+  await search.fill("slack");
+  await expect(results.first()).toContainText("Connect Slack");
+  await search.fill("git bash");
+  await expect(results.first()).toHaveAttribute("href", "/docs/troubleshooting/command-doesnt-work");
+  await search.fill("doesn't answer");
+  await expect(results.first()).toContainText("My bot doesn’t answer");
+  await search.fill("xoxb");
+  await expect(results).toHaveCount(1);
+  await expect(page.locator(".docs-count")).toHaveText("1 article");
+  await search.fill("zzzz");
+  await expect(page.locator(".docs-results")).toContainText("Nothing matches that");
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(page.locator(".docs-results")).toHaveCount(0);
+  await search.fill("ollama");
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(results).toHaveCount(0);
+  await search.press("Tab");
+  await search.focus();
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/docs\/models\/use-ollama$/);
+  // Every article has the same search. A focused result opens itself, not the first one.
+  const again = page.locator(".docs-search:visible input");
+  await again.fill("google");
+  const second = page.locator(".docs-results a").nth(1);
+  const target = await second.getAttribute("href");
+  await again.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(target + "$"));
+});
+test("the sitemap lists every docs page and unknown ones are not found", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of [...topics.map(({ slug }) => slug), ...articles.map(({ path }) => path)])
+    expect(sitemap).toContain(`/docs/${path}<`);
+  for (const path of ["nothing", "models/nothing"]) {
+    await page.goto("/docs/" + path);
+    await expect(page.getByText(/not found|doesn’t exist|can’t find/i).first()).toBeVisible();
+  }
 });
 
 for (const width of [375, 1280]) {

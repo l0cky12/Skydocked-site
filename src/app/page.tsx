@@ -16,8 +16,8 @@ export default function Home() {
           A bot of <span>your own.</span>
         </h1>
         <p>
-          Skydocked is a desktop app for personal AI bots. Each bot has its own instructions and a folder to
-          work in.
+          Skydocked is a desktop app for personal AI bots. Each bot has its own instructions, and they all
+          share one Library of files.
         </p>
         <div className="row">
           <DownloadLink />

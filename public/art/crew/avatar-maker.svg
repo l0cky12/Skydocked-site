@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="102 16 296 296" fill="none">
+  <defs>
+    <radialGradient id="rose" cx=".32" cy=".18" r=".86">
+      <stop stop-color="#ffe7f0"/><stop offset=".54" stop-color="#ff86b4"/><stop offset=".92" stop-color="#c23871"/><stop offset="1" stop-color="#ff86b4"/>
+    </radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#c23871" stop-opacity=".44"/><stop offset="1" stop-color="#c23871" stop-opacity="0"/></radialGradient>
+    <g id="eye"><rect x="-12" y="-22" width="24" height="44" rx="12" fill="#241d30"/><ellipse cx="3" cy="-10" rx="4" ry="5" fill="white"/></g>
+    <path id="star" d="M0 -17Q1 -2 14 0Q1 2 0 17Q-1 2 -14 0Q-1 -2 0 -17" fill="white"/>
+  </defs>
+  
+  
+  <g transform="rotate(-7 250 165)">
+    <rect x="132" y="47" width="236" height="232" rx="77" fill="url(#rose)"/>
+    <path d="M161 130Q163 80 222 76" stroke="#fff" opacity=".48" stroke-width="10" stroke-linecap="round"/>
+    <use href="#eye" x="216" y="143"/><use href="#eye" x="284" y="143"/>
+    <g fill="white" opacity=".38"><ellipse cx="190" cy="169" rx="14" ry="7"/><ellipse cx="308" cy="169" rx="14" ry="7"/></g>
+    <g transform="translate(270 209) rotate(22)" stroke-linejoin="round">
+      <rect x="-48" y="-12" width="110" height="24" rx="6" fill="#ffc445" stroke="#852c53" stroke-width="4"/>
+      <path d="M-46 -12L-73 0L-46 12Z" fill="#ffefcd" stroke="#852c53" stroke-width="4"/>
+      <path d="M-72 0L-60 -6V6Z" fill="#392745"/>
+      <path d="M-42 -5H35" stroke="#fff1a4" stroke-width="5"/>
+      <path d="M38 -11V11" stroke="#fff" stroke-width="10"/>
+    </g>
+  </g>
+  
+  
+</svg>

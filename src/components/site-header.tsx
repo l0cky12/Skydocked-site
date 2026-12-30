@@ -13,6 +13,7 @@ export function SiteHeader() {
   }
   return (
     <header
+      data-docs={path.startsWith("/docs") || undefined}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           close();
@@ -27,7 +28,7 @@ export function SiteHeader() {
             key={href}
             className={href === "/download" ? "mobile-download" : ""}
             href={href}
-            aria-current={path === href ? "page" : undefined}
+            aria-current={path === href ? "page" : path.startsWith(href + "/") ? "true" : undefined}
             onClick={close}
           >
             {label}
